@@ -62,11 +62,6 @@ export interface User {
   updatedAt: string
 }
 
-export interface AuthResponse {
-  accessToken: string
-  user: User
-}
-
 // ---- Link ----
 
 export interface CreateLinkRequest {

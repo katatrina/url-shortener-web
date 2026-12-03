@@ -13,8 +13,8 @@ async function retry() {
   retrying.value = true
   await auth.restore()
   retrying.value = false
-  // The token turned out to be invalid.
-  if (!auth.token) router.replace({ name: 'login', query: { redirect: route.fullPath } })
+  // The session turned out to be invalid.
+  if (!auth.user && !auth.restoreError) router.replace({ name: 'login', query: { redirect: route.fullPath } })
 }
 </script>
 

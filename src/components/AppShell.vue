@@ -32,16 +32,16 @@ const navItems = computed<NavigationMenuItem[]>(() => {
   ]
 })
 
-function logout() {
-  auth.logout()
+async function logout() {
+  await auth.logout()
   router.push({ name: 'home' })
 }
 
 // Don't show the previous user's notifications after signing out.
 watch(
-  () => auth.token,
-  (token) => {
-    if (!token) toast.clear()
+  () => auth.user,
+  (user) => {
+    if (!user) toast.clear()
   },
 )
 </script>
