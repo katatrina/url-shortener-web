@@ -23,11 +23,10 @@ app.use(VueQueryPlugin, { queryClient })
 const auth = useAuthStore()
 
 configureApiClient({
-  getToken: () => auth.token,
   onUnauthorized: () => {
     // Several requests can fail at once; only the first one signs out and redirects.
-    if (!auth.token) return
-    auth.logout()
+    if (!auth.user) return
+    auth.clear()
     const current = router.currentRoute.value
     if (current.name === 'login') return
     router.replace({ name: 'login', query: { redirect: current.fullPath } })

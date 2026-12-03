@@ -36,8 +36,8 @@ const redirectQuery = computed(() => (route.query.redirect ? { redirect: route.q
 
 const { mutate, isPending } = useMutation({
   mutationFn: login,
-  onSuccess: ({ accessToken, user }) => {
-    auth.setSession(accessToken, user)
+  onSuccess: (user) => {
+    auth.setUser(user)
     router.replace(safeRedirect(route.query.redirect) ?? { name: 'links' })
   },
   onError: (error) => {
