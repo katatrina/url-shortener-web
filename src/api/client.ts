@@ -22,14 +22,11 @@ export class ApiError extends Error {
 }
 
 interface ClientConfig {
-  /** Returns the current access token, or null when signed out. */
-  getToken: () => string | null
-  /** Called when an authenticated request (one that sent a token) gets a 401. */
+  /** Called when a request gets a 401, unless it opted out with `skipUnauthorizedHandler`. */
   onUnauthorized: () => void
 }
 
 let config: ClientConfig = {
-  getToken: () => null,
   onUnauthorized: () => {},
 }
 
@@ -40,15 +37,13 @@ export function configureApiClient(next: ClientConfig): void {
 export interface RequestOptions {
   body?: unknown
   query?: Record<string, string | number | boolean | undefined>
-  /** Send the Authorization header when a token exists. Default true. */
-  auth?: boolean
-  /** Do not trigger the global 401 handler (used by the session restore on startup). */
+  /** Do not trigger the global 401 handler (auth endpoints, session restore on startup). */
   skipUnauthorizedHandler?: boolean
   signal?: AbortSignal
 }
 
 export async function request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, query, auth = true, skipUnauthorizedHandler = false, signal } = options
+  const { body, query, skipUnauthorizedHandler = false, signal } = options
 
   const url = new URL(API_URL + path)
   if (query) {
@@ -60,15 +55,14 @@ export async function request<T>(method: string, path: string, options: RequestO
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
 
-  const token = auth ? config.getToken() : null
-  if (token) headers.Authorization = `Bearer ${token}`
-
   let res: Response
   try {
     res = await fetch(url, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
+      // Sends the session cookie to the API (same site, another origin).
+      credentials: 'include',
       signal,
     })
   } catch (err) {
@@ -81,7 +75,7 @@ export async function request<T>(method: string, path: string, options: RequestO
   const payload = await readJson(res)
 
   if (!res.ok) {
-    if (res.status === 401 && token && !skipUnauthorizedHandler) config.onUnauthorized()
+    if (res.status === 401 && !skipUnauthorizedHandler) config.onUnauthorized()
 
     const error = isRecord(payload) && isRecord(payload.error) ? payload.error : null
     if (error && typeof error.code === 'string' && typeof error.message === 'string') {
