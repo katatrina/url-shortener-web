@@ -22,19 +22,19 @@ type Field = 'destinationUrl' | 'title' | 'slug'
 
 const LABELS: Record<Field, string> = { destinationUrl: 'URL đích', title: 'Tiêu đề', slug: 'Slug' }
 
-const SLUG_LENGTH_MESSAGE = `Slug cần từ ${SLUG_MIN_LENGTH} đến ${SLUG_MAX_LENGTH} ký tự.`
+const SLUG_LENGTH_MESSAGE = `Slug cần từ ${SLUG_MIN_LENGTH} đến ${SLUG_MAX_LENGTH} ký tự`
 
 const MESSAGES: FieldMessageOverrides = {
   destinationUrl: {
-    REQUIRED: 'Nhập URL đích.',
-    INVALID_FORMAT: 'Nhập URL đầy đủ, bắt đầu bằng http:// hoặc https://.',
-    TOO_LONG: `URL đích tối đa ${formatNumber(URL_MAX_LENGTH)} ký tự.`,
+    REQUIRED: 'Nhập URL đích',
+    INVALID_FORMAT: 'Nhập URL đầy đủ, bắt đầu bằng http:// hoặc https://',
+    TOO_LONG: `URL đích tối đa ${formatNumber(URL_MAX_LENGTH)} ký tự`,
   },
-  title: { TOO_LONG: `Tiêu đề tối đa ${TITLE_MAX_LENGTH} ký tự.` },
+  title: { TOO_LONG: `Tiêu đề tối đa ${TITLE_MAX_LENGTH} ký tự` },
   slug: {
     TOO_SHORT: SLUG_LENGTH_MESSAGE,
     TOO_LONG: SLUG_LENGTH_MESSAGE,
-    INVALID_FORMAT: 'Slug chỉ gồm chữ cái, số, dấu - và _.',
+    INVALID_FORMAT: 'Slug chỉ gồm chữ cái, số, dấu - và _',
   },
 }
 
@@ -135,6 +135,7 @@ function onSubmit() {
         <UFormField label="URL đích" required :error="errors.destinationUrl">
           <UInput
             v-model="values.destinationUrl"
+            color="neutral"
             type="url"
             placeholder="https://example.com/trang-can-rut-gon"
             autofocus
@@ -144,16 +145,17 @@ function onSubmit() {
         </UFormField>
 
         <UFormField
-          label="Slug"
-          description="Để trống để tự sinh."
+          label="Link rút gọn"
+          description=""
           :help="`${SLUG_MIN_LENGTH}–${SLUG_MAX_LENGTH} ký tự: chữ cái, số, dấu - và _.`"
           :error="errors.slug"
         >
-          <UFieldGroup class="w-full">
+          <UFieldGroup size="lg" class="w-full">
             <UBadge color="neutral" variant="outline" :label="SHORT_DOMAIN" />
             <UInput
               v-model="values.slug"
-              placeholder="my-link"
+              color="neutral"
+              placeholder=""
               class="w-full"
               :aria-label="`Slug sau ${SHORT_DOMAIN}/`"
               @blur="onBlur('slug')"
@@ -161,8 +163,8 @@ function onSubmit() {
           </UFieldGroup>
         </UFormField>
 
-        <UFormField label="Tiêu đề" description="Để trống thì hiển thị “Untitled” trong danh sách." :error="errors.title">
-          <UInput v-model="values.title" class="w-full" @blur="onBlur('title')" />
+        <UFormField label="Tiêu đề" description="" :error="errors.title">
+          <UInput v-model="values.title" color="neutral" class="w-full" @blur="onBlur('title')" />
         </UFormField>
       </UForm>
     </template>

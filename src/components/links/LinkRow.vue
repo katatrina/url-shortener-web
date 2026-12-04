@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { Link } from '@/api/types'
-import AnimatedClickIcon from '@/components/icons/AnimatedClickIcon.vue'
+import ClickIcon from '@/components/icons/ClickIcon.vue'
 import { faviconUrl } from '@/utils/favicon'
 import { formatDate, formatNumber, formatTime, stripProtocol } from '@/utils/format'
 import CopyButton from './CopyButton.vue'
@@ -30,7 +30,7 @@ const detail = computed(() => ({ name: 'link-detail', params: { id: props.link.i
 
 <template>
   <li
-    class="flex items-center gap-4 rounded-lg border border-default px-4 py-3 transition hover:shadow-md"
+    class="flex items-center gap-4 rounded-xl border border-default px-4 py-3 transition hover:shadow-md"
     :class="highlighted && 'bg-elevated'"
   >
     <!-- Falls back to the globe when there is no favicon or it can't be loaded. -->
@@ -49,7 +49,7 @@ const detail = computed(() => ({ name: 'link-detail', params: { id: props.link.i
       <ULink
         :to="detail"
         :title="link.title || undefined"
-        class="block w-fit max-w-full truncate py-0.5 text-base hover:underline"
+        class="block w-fit max-w-full truncate rounded-none py-0.5 text-base hover:underline"
         :class="link.title ? 'font-semibold text-highlighted hover:text-highlighted' : 'font-normal text-muted hover:text-muted'"
       >
         {{ link.title || 'untitled' }}
@@ -65,7 +65,7 @@ const detail = computed(() => ({ name: 'link-detail', params: { id: props.link.i
           target="_blank"
           rel="noopener noreferrer"
           :title="link.destinationUrl"
-          class="relative truncate text-muted hover:text-highlighted hover:underline"
+          class="relative truncate rounded-none text-muted hover:text-highlighted hover:underline"
         >
           {{ stripProtocol(link.destinationUrl) }}<span class="sr-only"> (mở tab mới)</span>
         </ULink>
@@ -77,17 +77,15 @@ const detail = computed(() => ({ name: 'link-detail', params: { id: props.link.i
     </span>
     <!-- Fixed width, so the dates line up across rows. -->
     <div class="flex w-40 shrink-0 justify-end">
-      <UButton
+      <!-- A quiet badge: gray fill, blue icon once there are clicks. -->
+      <ULink
+        raw
         :to="detail"
-        :icon="AnimatedClickIcon"
-        color="neutral"
-        variant="outline"
-        size="sm"
-        class="tabular-nums"
-        :ui="{ leadingIcon: 'text-info' }"
+        class="flex items-center gap-1 rounded-md border border-default bg-muted px-1.5 py-0.5 whitespace-nowrap text-toned tabular-nums transition-colors hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
+        <ClickIcon class="size-4.5 shrink-0" :class="link.clicks && 'text-info'" />
         {{ formatNumber(link.clicks) }} lượt click
-      </UButton>
+      </ULink>
     </div>
     <LinkActionsMenu :label="`Thao tác với ${name}`" @delete="emit('delete')" />
   </li>

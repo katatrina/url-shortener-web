@@ -12,7 +12,7 @@ const BAR_WIDTHS = ['w-24', 'w-32', 'w-20']
         <div
           v-for="(width, i) in [...BAR_WIDTHS, ...BAR_WIDTHS]"
           :key="i"
-          class="mt-4 flex items-center gap-3 rounded-lg border border-default bg-default p-4"
+          class="mt-4 flex items-center gap-3 rounded-xl border border-default bg-default p-4"
         >
           <UIcon name="i-lucide-link" class="size-4 shrink-0 text-muted" />
           <div class="h-2.5 rounded-sm bg-accented" :class="width" />
