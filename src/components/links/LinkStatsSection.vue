@@ -52,6 +52,10 @@ const {
   placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === props.linkId ? previous : undefined),
 })
 
+// Fade numbers in only when they replace a skeleton, not when they come from the cache.
+const fadeIn = stats.value === undefined && 'animate-fade-in-fast'
+const fadeInTotal = props.totalClicks === undefined && 'animate-fade-in-fast'
+
 const clicks = computed(() => stats.value?.summary.clicks ?? 0)
 
 const rangeText = computed(() => RANGES.find((option) => option.value === range.value)?.label)
@@ -133,26 +137,28 @@ const referrers = computed(() =>
         <template #header>
           <div class="grid grid-cols-2 divide-x divide-default">
             <StatCard :label="`Lượt click trong ${rangeText} qua`">
-              {{ stats ? formatNumber(clicks) : '–' }}
+              <USkeleton v-if="!stats" class="my-1.5 h-6 w-20" />
+              <span v-else :class="fadeIn">{{ formatNumber(clicks) }}</span>
               <template #detail>
-                <span class="flex items-center gap-1">
+                <span class="flex items-center gap-1" :class="fadeIn">
                   <UIcon v-if="trendIcon" :name="trendIcon" class="size-4" />
                   {{ comparison ?? '\u00a0' }}
                 </span>
               </template>
             </StatCard>
             <StatCard label="Tổng lượt click">
-              {{ totalClicks === undefined ? '–' : formatNumber(totalClicks) }}
+              <USkeleton v-if="totalClicks === undefined" class="my-1.5 h-6 w-20" />
+              <span v-else :class="fadeInTotal">{{ formatNumber(totalClicks) }}</span>
               <template #detail>Toàn thời gian</template>
             </StatCard>
           </div>
         </template>
 
-        <div v-if="!stats" role="status" class="flex h-64 items-center justify-center gap-2 text-muted">
-          <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin" />
-          Đang tải
+        <div v-if="!stats" role="status" class="h-64">
+          <span class="sr-only">Đang tải thống kê</span>
+          <USkeleton class="size-full" />
         </div>
-        <template v-else-if="clicks">
+        <div v-else-if="clicks" :class="fadeIn">
           <UChart
             type="area"
             :data="chartItems"
@@ -176,26 +182,30 @@ const referrers = computed(() =>
               </tbody>
             </table>
           </div>
-        </template>
-        <div v-else class="flex h-64 items-center justify-center text-muted">Chưa có lượt click nào</div>
+        </div>
+        <div v-else class="flex h-64 items-center justify-center text-muted" :class="fadeIn">Chưa có lượt click nào</div>
       </UCard>
 
       <UCard title="Top quốc gia">
-        <div v-if="!stats" role="status" class="flex items-center justify-center gap-2 text-muted">
-          <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin" />
-          Đang tải
-        </div>
-        <TopList v-else-if="clicks" :items="countries" :total="clicks" />
-        <div v-else class="text-center text-muted">Chưa có lượt click nào</div>
+        <ol v-if="!stats" class="flex flex-col gap-1" aria-hidden="true">
+          <li v-for="i in 3" :key="i" class="flex items-center justify-between gap-4 px-3 py-2">
+            <USkeleton class="my-0.5 h-4 w-28" />
+            <USkeleton class="my-0.5 h-4 w-14" />
+          </li>
+        </ol>
+        <TopList v-else-if="clicks" :items="countries" :total="clicks" :class="fadeIn" />
+        <div v-else class="text-center text-muted" :class="fadeIn">Chưa có lượt click nào</div>
       </UCard>
 
       <UCard title="Top nguồn truy cập">
-        <div v-if="!stats" role="status" class="flex items-center justify-center gap-2 text-muted">
-          <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin" />
-          Đang tải
-        </div>
-        <TopList v-else-if="clicks" :items="referrers" :total="clicks" />
-        <div v-else class="text-center text-muted">Chưa có lượt click nào</div>
+        <ol v-if="!stats" class="flex flex-col gap-1" aria-hidden="true">
+          <li v-for="i in 3" :key="i" class="flex items-center justify-between gap-4 px-3 py-2">
+            <USkeleton class="my-0.5 h-4 w-28" />
+            <USkeleton class="my-0.5 h-4 w-14" />
+          </li>
+        </ol>
+        <TopList v-else-if="clicks" :items="referrers" :total="clicks" :class="fadeIn" />
+        <div v-else class="text-center text-muted" :class="fadeIn">Chưa có lượt click nào</div>
       </UCard>
     </div>
   </section>
