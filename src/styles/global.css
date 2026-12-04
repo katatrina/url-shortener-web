@@ -6,15 +6,12 @@ body,
   height: 100%;
 }
 
-/* Light gray page, so white containers stand out. */
-.public-page {
-  background: var(--color-background-cell-shaded);
-}
-
+/* Light gray page, so white cards stand out. */
 .public-page {
   box-sizing: border-box;
   min-height: 100%;
-  padding: var(--space-scaled-xxl) var(--space-static-xxl);
+  padding: 2rem 2.5rem;
+  background: var(--ui-bg-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

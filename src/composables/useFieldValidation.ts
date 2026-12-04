@@ -10,7 +10,8 @@ export interface FieldValidationOptions<F extends string> {
 
 /**
  * Shows errors late and clears them early:
- * - on blur, a field is checked only if it has a value (no "required" error for tabbing past);
+ * - on blur, a field is checked only if it has a value (no "required" error for tabbing past) and no error yet:
+ *   a shown error (maybe from the backend) stays, so the form doesn't shift under a click on a link;
  * - once a field shows an error, it's re-checked on every change, so the error goes away as soon as it's fixed;
  * - on submit, every field is checked.
  */
@@ -35,7 +36,7 @@ export function useFieldValidation<F extends string>({ fields, value, check }: F
 
   function onBlur(field: F) {
     const current = value(field)
-    if (current) set(field, check(field, current))
+    if (current && !errors.value[field]) set(field, check(field, current))
   }
 
   /**
