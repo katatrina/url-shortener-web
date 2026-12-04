@@ -24,12 +24,13 @@ const auth = useAuthStore()
 
 configureApiClient({
   onUnauthorized: () => {
-    // Several requests can fail at once; only the first one signs out and redirects.
-    if (!auth.user) return
-    auth.clear()
+    // `user` may already be gone (another tab signed out), so redirect from any signed-in page.
+    // Several requests can fail at once; redirecting again to the same place is harmless.
+    if (auth.user) auth.clear()
     const current = router.currentRoute.value
-    if (current.name === 'login') return
-    router.replace({ name: 'login', query: { redirect: current.fullPath } })
+    if (!current.meta.requiresAuth) return
+    // The login page tells the user why they are there.
+    router.replace({ name: 'login', query: { redirect: current.fullPath, reason: 'session-ended' } })
   },
 })
 

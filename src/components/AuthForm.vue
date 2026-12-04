@@ -1,79 +1,51 @@
 <script setup lang="ts">
 // Shared frame of the login and signup pages.
-import CsContainer from '@/components/cs/CsContainer.vue'
-import CsHeader from '@/components/cs/CsHeader.vue'
+import { nextTick, useTemplateRef } from 'vue'
 import { BRAND_NAME, BRAND_TAGLINE } from '@/config/brand'
 
 defineProps<{ title: string }>()
 defineEmits<{ submit: [] }>()
+
+const formEl = useTemplateRef<HTMLFormElement>('form')
+
+/** Moves focus to the first field showing an error, once the errors have rendered. */
+async function focusFirstInvalid() {
+  await nextTick()
+  formEl.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+}
+
+defineExpose({ focusFirstInvalid })
 </script>
 
 <template>
-  <div class="auth">
-    <div class="auth__brand">
-      <RouterLink class="auth__wordmark" :to="{ name: 'home' }">{{ BRAND_NAME }}</RouterLink>
-      <p class="auth__tagline">{{ BRAND_TAGLINE }}</p>
+  <!-- font-sans: the legacy .public-page style still sets Open Sans. -->
+  <div class="isolate flex justify-center pt-[3vh] font-sans text-sm text-default">
+    <!-- Faint dot grid that fades out toward the edges, so the page isn't a blank sheet. -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(var(--ui-border-accented)_1px,transparent_1px)] bg-size-[20px_20px] mask-[radial-gradient(ellipse_at_center,black_30%,transparent_70%)]"
+    />
+
+    <div class="flex w-full max-w-100 flex-col gap-6">
+      <div class="flex flex-col items-center text-center">
+        <ULink :to="{ name: 'home' }" class="text-3xl font-extrabold tracking-tight text-highlighted hover:text-highlighted">
+          {{ BRAND_NAME }}
+        </ULink>
+        <p class="mt-2 text-muted">{{ BRAND_TAGLINE }}</p>
+      </div>
+
+      <!-- Only the form fades in; the brand above stays put when switching between login and signup. -->
+      <div class="flex animate-fade-in flex-col gap-6">
+        <UCard class="shadow-sm">
+          <h1 class="text-xl font-semibold text-highlighted">{{ title }}</h1>
+          <form ref="form" class="mt-6 flex flex-col gap-4" novalidate @submit.prevent="$emit('submit')">
+            <slot />
+            <div class="pt-2"><slot name="actions" /></div>
+          </form>
+        </UCard>
+
+        <p v-if="$slots.footer" class="text-center text-muted"><slot name="footer" /></p>
+      </div>
     </div>
-
-    <CsContainer>
-      <template #header><CsHeader variant="h1">{{ title }}</CsHeader></template>
-      <form class="auth__form" novalidate @submit.prevent="$emit('submit')">
-        <slot />
-        <div class="auth__actions"><slot name="actions" /></div>
-      </form>
-    </CsContainer>
-
-    <p v-if="$slots.footer" class="auth__footer"><slot name="footer" /></p>
   </div>
 </template>
-
-<style scoped>
-.auth {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-scaled-l);
-  max-width: 400px;
-  margin: 0 auto;
-  padding-top: var(--space-scaled-xxxl);
-}
-
-.auth__brand {
-  text-align: center;
-}
-
-.auth__wordmark {
-  color: var(--color-text-heading-default);
-  font-size: var(--font-size-display-l);
-  line-height: var(--line-height-display-l);
-  font-weight: 800;
-  letter-spacing: var(--letter-spacing-display-l);
-  text-decoration: none;
-}
-
-.auth__wordmark:focus-visible {
-  outline: 2px solid var(--color-border-item-focused);
-  outline-offset: 2px;
-}
-
-.auth__tagline {
-  margin: 0;
-  color: var(--color-text-body-secondary);
-}
-
-.auth__form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-scaled-l);
-  padding-top: var(--space-scaled-xs);
-}
-
-.auth__actions :deep(.cs-btn) {
-  justify-content: center;
-  width: 100%;
-}
-
-.auth__footer {
-  margin: 0;
-  text-align: center;
-}
-</style>

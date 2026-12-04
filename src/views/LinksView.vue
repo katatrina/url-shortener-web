@@ -8,13 +8,13 @@ import type { Link } from '@/api/types'
 import CreateLinkModal from '@/components/links/CreateLinkModal.vue'
 import DeleteLinkModal from '@/components/links/DeleteLinkModal.vue'
 import LinkRow from '@/components/links/LinkRow.vue'
+import LinkRowSkeleton from '@/components/links/LinkRowSkeleton.vue'
 import LinksEmptyState from '@/components/links/LinksEmptyState.vue'
-import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { isHttpUrl } from '@/utils/validation'
 
 const HIGHLIGHT_MS = 3000
 
-const { data: links, isPending, isError, error, errorUpdateCount, refetch, isFetching } = useQuery({
+const { data: links, isError, error, errorUpdateCount, refetch, isFetching } = useQuery({
   queryKey: linkKeys.all,
   queryFn: listLinks,
 })
@@ -27,9 +27,12 @@ watch(errorUpdateCount, () => {
   toast.add({ id: 'refetch', title: 'Không tải lại được danh sách', icon: 'i-lucide-circle-alert', color: 'error', close: false })
 })
 
-const showLoading = useDelayedFlag(isPending)
+// Fade the list in only when it replaces the skeleton, not when it comes from the cache.
+const fadeIn = links.value === undefined && 'animate-fade-in-fast'
 
 const quotaReached = computed(() => (links.value?.length ?? 0) >= LINK_QUOTA)
+// Until the list loads, whether the quota is reached is unknown.
+const canCreate = computed(() => links.value !== undefined && !quotaReached.value)
 
 const createOpen = ref(false)
 const deleteOpen = ref(false)
@@ -45,7 +48,7 @@ function confirmDelete(link: Link) {
 const initialUrl = ref('')
 
 function openCreate(url = '') {
-  if (quotaReached.value || createOpen.value || deleteOpen.value) return
+  if (!canCreate.value || createOpen.value || deleteOpen.value) return
   initialUrl.value = url
   createOpen.value = true
 }
@@ -87,7 +90,7 @@ onBeforeUnmount(() => {
           Link
           <span v-if="links" class="font-normal text-muted">({{ links.length }}/{{ LINK_QUOTA }})</span>
         </h1>
-        <UButton size="lg" :disabled="quotaReached" @click="openCreate()">
+        <UButton size="lg" :disabled="!canCreate" @click="openCreate()">
           Tạo link
           <template #trailing><UKbd value="c" variant="subtle" size="sm" /></template>
         </UButton>
@@ -110,26 +113,28 @@ onBeforeUnmount(() => {
         </template>
       </UAlert>
 
-      <div v-else-if="!links" role="status" class="flex items-center justify-center gap-2 p-6 text-muted">
-        <template v-if="showLoading">
-          <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin" />
-          Đang tải link
-        </template>
+      <div v-else-if="!links" role="status">
+        <span class="sr-only">Đang tải danh sách link</span>
+        <ul class="space-y-2" aria-hidden="true">
+          <LinkRowSkeleton v-for="i in 3" :key="i" />
+        </ul>
       </div>
 
-      <Transition v-else name="list" mode="out-in">
-        <LinksEmptyState v-if="!links.length" @create="openCreate()" />
+      <div v-else :class="fadeIn">
+        <Transition name="list" mode="out-in">
+          <LinksEmptyState v-if="!links.length" @create="openCreate()" />
 
-        <TransitionGroup v-else tag="ul" name="row" class="relative space-y-2" aria-label="Danh sách link">
-          <LinkRow
-            v-for="link in links"
-            :key="link.id"
-            :link="link"
-            :highlighted="link.id === highlightId"
-            @delete="confirmDelete(link)"
-          />
-        </TransitionGroup>
-      </Transition>
+          <TransitionGroup v-else tag="ul" name="row" class="relative space-y-2" aria-label="Danh sách link">
+            <LinkRow
+              v-for="link in links"
+              :key="link.id"
+              :link="link"
+              :highlighted="link.id === highlightId"
+              @delete="confirmDelete(link)"
+            />
+          </TransitionGroup>
+        </Transition>
+      </div>
     </div>
 
     <CreateLinkModal v-model:visible="createOpen" :initial-url="initialUrl" @created="onCreated" />

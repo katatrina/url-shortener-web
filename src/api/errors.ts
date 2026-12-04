@@ -3,21 +3,21 @@ import { ApiError } from './client'
 import type { FieldErrorCode } from './types'
 
 const GENERIC_MESSAGES: Partial<Record<ApiError['code'], string>> = {
-  NETWORK_ERROR: 'Không thể kết nối tới máy chủ. Hãy kiểm tra mạng và thử lại.',
-  INTERNAL_SERVER_ERROR: 'Máy chủ gặp lỗi. Hãy thử lại sau.',
-  INVALID_RESPONSE: 'Phản hồi từ máy chủ không hợp lệ. Hãy thử lại sau.',
+  NETWORK_ERROR: 'Không thể kết nối tới máy chủ. Hãy kiểm tra mạng và thử lại',
+  INTERNAL_SERVER_ERROR: 'Máy chủ gặp lỗi. Hãy thử lại sau',
+  INVALID_RESPONSE: 'Phản hồi từ máy chủ không hợp lệ. Hãy thử lại sau',
   INCORRECT_CREDENTIALS: 'Email hoặc mật khẩu không đúng',
-  EMAIL_ALREADY_EXISTS: 'Email này đã có tài khoản.',
-  UNAUTHORIZED: 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.',
-  PAYLOAD_TOO_LARGE: 'Dữ liệu gửi lên quá lớn.',
-  INVALID_JSON_FORMAT: 'Dữ liệu gửi lên không hợp lệ.',
-  VALIDATION_FAILED: 'Thông tin chưa hợp lệ. Hãy kiểm tra lại các ô bên dưới.',
-  SLUG_ALREADY_EXISTS: 'Slug này đã được dùng, chọn slug khác.',
-  LINK_QUOTA_EXCEEDED: 'Bạn đã dùng hết 10 link. Xóa bớt link để tạo link mới.',
-  LINK_NOT_FOUND: 'Link không tồn tại hoặc đã bị xóa.',
+  EMAIL_ALREADY_EXISTS: 'Email này đã có tài khoản',
+  UNAUTHORIZED: 'Phiên đăng nhập đã hết hạn',
+  PAYLOAD_TOO_LARGE: 'Dữ liệu gửi lên quá lớn',
+  INVALID_JSON_FORMAT: 'Dữ liệu gửi lên không hợp lệ',
+  VALIDATION_FAILED: 'Thông tin chưa hợp lệ. Hãy kiểm tra lại các ô bên dưới',
+  SLUG_ALREADY_EXISTS: 'Slug này đã được dùng, chọn slug khác',
+  LINK_QUOTA_EXCEEDED: 'Bạn đã dùng hết 10 link. Xóa bớt link để tạo link mới',
+  LINK_NOT_FOUND: 'Link không tồn tại hoặc đã bị xóa',
 }
 
-const FALLBACK_MESSAGE = 'Đã có lỗi xảy ra. Hãy thử lại.'
+const FALLBACK_MESSAGE = 'Đã có lỗi xảy ra. Hãy thử lại'
 
 /** One-line message for an Alert. */
 export function errorMessage(error: unknown): string {
@@ -34,19 +34,19 @@ export type FieldMessageOverrides = Record<string, Partial<Record<FieldErrorCode
 export function fieldMessage(code: FieldErrorCode, label: string): string {
   switch (code) {
     case 'REQUIRED':
-      return `Nhập ${label.toLowerCase()}.`
+      return `Nhập ${label.toLowerCase()}`
     case 'INVALID_FORMAT':
-      return `${label} không đúng định dạng.`
+      return `${label} không đúng định dạng`
     case 'TOO_SHORT':
-      return `${label} quá ngắn.`
+      return `${label} quá ngắn`
     case 'TOO_LONG':
-      return `${label} quá dài.`
+      return `${label} quá dài`
     default:
-      return `${label} không hợp lệ.`
+      return `${label} không hợp lệ`
   }
 }
 
-/** `ApiError.fields` → `{ email: 'Email không đúng định dạng.' }`, only for fields in `labels`. */
+/** `ApiError.fields` → `{ email: 'Email không đúng định dạng' }`, only for fields in `labels`. */
 export function fieldErrors(
   error: unknown,
   labels: FieldLabels,

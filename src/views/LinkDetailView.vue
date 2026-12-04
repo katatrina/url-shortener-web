@@ -32,6 +32,9 @@ const title = computed(() => {
   return link.value ? link.value.title || stripProtocol(link.value.shortUrl) : 'Chi tiết link'
 })
 
+// Fade the header in only when it replaces the skeleton, not when it comes from the cache.
+const fadeIn = link.value === undefined && 'animate-fade-in-fast'
+
 const deleteOpen = ref(false)
 
 async function onDeleted() {
@@ -51,7 +54,11 @@ async function onDeleted() {
           :ui="{ item: 'first:shrink-0' }"
           :items="[{ label: 'Link', to: { name: 'links' } }, { label: title }]"
         />
-        <div v-if="link && !notFound" class="flex shrink-0 items-center gap-2">
+        <div v-if="!link && !error" class="flex shrink-0 items-center gap-2" aria-hidden="true">
+          <USkeleton class="h-8 w-28" />
+          <USkeleton class="size-8" />
+        </div>
+        <div v-else-if="link && !notFound" class="flex shrink-0 items-center gap-2" :class="fadeIn">
           <UButton
             :icon="copiedText === link.shortUrl ? 'i-lucide-check' : AnimatedCopyIcon"
             :aria-label="copiedText === link.shortUrl ? 'Đã copy link' : 'Copy link'"
@@ -69,7 +76,7 @@ async function onDeleted() {
         v-if="notFound"
         icon="i-lucide-link"
         :title="title"
-        description="Link này không tồn tại hoặc đã bị xóa."
+        description="Link này không tồn tại hoặc đã bị xóa"
         :actions="[{ label: 'Về trang Link', to: { name: 'links' }, color: 'neutral', variant: 'outline' }]"
       />
 
@@ -89,12 +96,14 @@ async function onDeleted() {
       </UAlert>
 
       <template v-else>
-        <!-- As tall as the loaded header, so the stats below don't move. -->
-        <div v-if="!link" role="status" class="flex min-h-20 items-center gap-2 text-muted">
-          <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin" />
-          Đang tải link
+        <!-- Same line heights as the loaded header, so the stats below don't move. -->
+        <div v-if="!link" role="status" class="flex min-h-20 flex-col justify-center gap-1">
+          <span class="sr-only">Đang tải link</span>
+          <USkeleton class="my-0.5 h-7 w-64" />
+          <USkeleton class="my-0.5 h-4 w-96 max-w-full" />
+          <USkeleton class="my-0.5 h-4 w-32" />
         </div>
-        <div v-else class="flex min-h-20 flex-col justify-center gap-1">
+        <div v-else class="flex min-h-20 flex-col justify-center gap-1" :class="fadeIn">
           <h1 class="text-2xl font-semibold wrap-anywhere text-highlighted">{{ title }}</h1>
           <div class="flex items-center gap-1 text-muted">
             <span v-if="link.title" class="shrink-0 text-default">{{ stripProtocol(link.shortUrl) }}</span>
@@ -105,7 +114,7 @@ async function onDeleted() {
               target="_blank"
               rel="noopener noreferrer"
               :title="link.destinationUrl"
-              class="relative truncate text-muted hover:text-highlighted hover:underline"
+              class="relative truncate rounded-none text-muted hover:text-highlighted hover:underline"
             >
               {{ stripProtocol(link.destinationUrl) }}<span class="sr-only"> (mở tab mới)</span>
             </ULink>
