@@ -18,6 +18,9 @@ export const useAuthStore = defineStore('auth', () => {
   /** Why the session could not be checked (network or server error). */
   const restoreError = ref<unknown>(null)
 
+  /** Set by a 401 so the login page can say why the user is there. In memory only, so a reload clears it. */
+  const sessionEnded = ref(false)
+
   const isAuthenticated = computed(() => user.value !== null)
 
   function applyUser(nextUser: User): void {
@@ -76,5 +79,5 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  return { user, restoreError, isAuthenticated, setUser, clear, logout, restore }
+  return { user, restoreError, sessionEnded, isAuthenticated, setUser, clear, logout, restore }
 })

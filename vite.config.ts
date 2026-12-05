@@ -42,6 +42,8 @@ export default defineConfig({
           // Clicking just outside a field put the (blinking) caret in this wrapper, right after the input.
           // Text inside the input can still be selected.
           slots: { root: 'select-none' },
+          // 14px text like labels; 16px on phones, where iOS zooms in on smaller fields.
+          variants: { size: { lg: { base: 'px-3 py-2 text-base/5 sm:text-sm/5 gap-2' } } },
           defaultVariants: { size: 'lg' },
           compoundVariants: [
             { variant: ['outline', 'subtle'], class: 'focus-visible:outline-0 focus-visible:ring-[1.5px] placeholder:text-(--ui-color-neutral-400)' },
@@ -50,12 +52,15 @@ export default defineConfig({
           ],
         },
         select: {
+          variants: { size: { lg: { base: 'px-3 py-2 text-base/5 sm:text-sm/5 gap-2' } } },
           defaultVariants: { size: 'lg' },
           compoundVariants: [
             { variant: ['outline', 'subtle'], class: 'focus-visible:outline-0 focus-visible:ring-[1.5px]' },
             { color: 'neutral', variant: ['outline', 'subtle'], class: 'focus-visible:ring-(--ui-color-neutral-500)' },
           ],
         },
+        // Keyboard hints in a light mono font, so they read as keys rather than bold letters.
+        kbd: { base: 'font-kbd font-light' },
         // Solid buttons stay opaque on hover: the default fades them to 75%, which looks disabled.
         button: {
           slots: { base: 'rounded-lg' },

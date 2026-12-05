@@ -84,7 +84,7 @@ const detail = computed(() => ({ name: 'link-detail', params: { id: props.link.i
         class="flex items-center gap-1 rounded-md border border-default bg-muted px-1.5 py-0.5 whitespace-nowrap text-toned tabular-nums transition-colors hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <ClickIcon class="size-4.5 shrink-0" :class="link.clicks && 'text-info'" />
-        {{ formatNumber(link.clicks) }} lượt click
+        {{ formatNumber(link.clicks) }} click
       </ULink>
     </div>
     <LinkActionsMenu :label="`Thao tác với ${name}`" @delete="emit('delete')" />

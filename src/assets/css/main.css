@@ -6,7 +6,7 @@
  */
 @import "tailwindcss";
 @import "@nuxt/ui";
-@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";
 
 @theme {
   /* Login and signup forms fade in when shown. */
@@ -18,8 +18,12 @@
       opacity: 0;
     }
   }
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  /* The OS font: Segoe UI on Windows, San Francisco on Apple, Roboto on Android. Nothing to download. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* Keyboard hints. Its own name: the legacy tokens.css overrides --font-mono. */
+  --font-kbd: "Geist Mono Variable", ui-monospace, monospace;
 }
 
 :root {

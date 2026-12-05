@@ -34,7 +34,7 @@ const MESSAGES: FieldMessageOverrides = {
   slug: {
     TOO_SHORT: SLUG_LENGTH_MESSAGE,
     TOO_LONG: SLUG_LENGTH_MESSAGE,
-    INVALID_FORMAT: 'Slug chỉ gồm chữ cái, số, dấu - và _',
+    INVALID_FORMAT: 'Slug chỉ gồm chữ cái, số, - và _',
   },
 }
 
@@ -120,7 +120,7 @@ function onSubmit() {
 </script>
 
 <template>
-  <UModal v-model:open="visible" title="Tạo link" :ui="{ content: 'max-w-2xl', footer: 'bg-muted' }">
+  <UModal v-model:open="visible" title="Link mới" :ui="{ content: 'max-w-2xl', footer: 'bg-muted' }">
     <template #body>
       <UForm :id="formId" :state="values" novalidate class="flex flex-col gap-4" @submit="onSubmit">
         <UAlert
@@ -146,16 +146,15 @@ function onSubmit() {
 
         <UFormField
           label="Link rút gọn"
-          description=""
-          :help="`${SLUG_MIN_LENGTH}–${SLUG_MAX_LENGTH} ký tự: chữ cái, số, dấu - và _.`"
+          :help="`${SLUG_MIN_LENGTH}–${SLUG_MAX_LENGTH} ký tự: chữ cái, số, - và _`"
           :error="errors.slug"
         >
           <UFieldGroup size="lg" class="w-full">
-            <UBadge color="neutral" variant="outline" :label="SHORT_DOMAIN" />
+            <!-- Fixed part of the URL: gray background and regular weight, so it doesn't read as a second label. -->
+            <UBadge color="neutral" variant="outline" :label="SHORT_DOMAIN" class="bg-muted font-normal" />
             <UInput
               v-model="values.slug"
               color="neutral"
-              placeholder=""
               class="w-full"
               :aria-label="`Slug sau ${SHORT_DOMAIN}/`"
               @blur="onBlur('slug')"
@@ -163,7 +162,7 @@ function onSubmit() {
           </UFieldGroup>
         </UFormField>
 
-        <UFormField label="Tiêu đề" description="" :error="errors.title">
+        <UFormField label="Tiêu đề" :error="errors.title">
           <UInput v-model="values.title" color="neutral" class="w-full" @blur="onBlur('title')" />
         </UFormField>
       </UForm>
@@ -172,7 +171,15 @@ function onSubmit() {
     <template #footer>
       <div class="flex w-full justify-end gap-2">
         <UButton color="neutral" variant="ghost" @click="visible = false">Hủy</UButton>
-        <UButton type="submit" :form="formId" :loading="showPending">Tạo</UButton>
+        <UButton type="submit" :form="formId" :loading="showPending" class="pe-1.5">
+          Tạo link
+          <!-- Enter in any field submits the form. -->
+          <template #trailing>
+            <span aria-hidden="true" class="flex rounded-sm border border-current/25 p-0.5">
+              <UIcon name="i-lucide-corner-down-left" class="size-3.5 opacity-80" />
+            </span>
+          </template>
+        </UButton>
       </div>
     </template>
   </UModal>

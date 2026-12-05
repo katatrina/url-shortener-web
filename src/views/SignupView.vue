@@ -63,7 +63,8 @@ const { mutate, isPending } = useMutation({
   mutationFn: signup,
   onSuccess: (user) => {
     auth.setUser(user)
-    router.replace(safeRedirect(route.query.redirect) ?? { name: 'links' })
+    // Returned so the button keeps loading until the next page is shown.
+    return router.replace(safeRedirect(route.query.redirect) ?? { name: 'links' })
   },
   onError: (error) => {
     if (error instanceof ApiError && error.code === 'EMAIL_ALREADY_EXISTS') {
@@ -94,7 +95,7 @@ function onSubmit() {
   <AuthForm ref="authForm" title="Đăng ký" @submit="onSubmit">
     <UAlert v-if="formError" role="alert" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="formError" />
 
-    <UFormField label="Email" required :error="errors.email">
+    <UFormField label="Email" :error="errors.email">
       <UInput
         v-model="form.email"
         type="email"
@@ -112,7 +113,6 @@ function onSubmit() {
 
     <UFormField
       label="Mật khẩu"
-      required
       :help="`${PASSWORD_MIN_LENGTH}–${PASSWORD_MAX_LENGTH} ký tự`"
       :error="errors.password"
     >
@@ -125,6 +125,13 @@ function onSubmit() {
 
     <template #actions>
       <UButton type="submit" size="lg" block :loading="isPending">Đăng ký</UButton>
+      <!-- New tab, so what's typed in the form isn't lost. -->
+      <p class="mt-3 text-center text-xs text-muted">
+        Bằng việc đăng ký, bạn đồng ý với
+        <ULink :to="{ name: 'terms' }" target="_blank" class="whitespace-nowrap text-toned underline hover:text-highlighted">Điều khoản</ULink>
+        và
+        <ULink :to="{ name: 'privacy' }" target="_blank" class="whitespace-nowrap text-toned underline hover:text-highlighted">Chính sách quyền riêng tư</ULink>
+      </p>
     </template>
 
     <template #footer>

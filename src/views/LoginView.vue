@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Field errors show under their input; anything else (wrong credentials, network) in one Alert.
-import { computed, reactive, ref, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useMutation } from '@tanstack/vue-query'
 import { login } from '@/api/auth'
@@ -33,13 +33,29 @@ const { errors, onBlur, validateAll, setErrors } = useFieldValidation<Field>({
 const redirectQuery = computed(() => (route.query.redirect ? { redirect: route.query.redirect } : {}))
 
 // Sent here by a 401. The backend doesn't say whether the session expired, was revoked or never existed.
-const sessionEnded = computed(() => route.query.reason === 'session-ended')
+// The toast stays until the user leaves this page and shows once per 401.
+const toast = useToast()
+const SESSION_TOAST_ID = 'session-ended'
+onMounted(() => {
+  if (!auth.sessionEnded) return
+  auth.sessionEnded = false
+  toast.add({
+    id: SESSION_TOAST_ID,
+    title: 'Phiên đăng nhập đã hết hạn',
+    icon: 'i-lucide-clock-alert',
+    color: 'warning',
+    duration: 0,
+    close: false,
+  })
+})
+onBeforeUnmount(() => toast.remove(SESSION_TOAST_ID))
 
 const { mutate, isPending } = useMutation({
   mutationFn: login,
   onSuccess: (user) => {
     auth.setUser(user)
-    router.replace(safeRedirect(route.query.redirect) ?? { name: 'links' })
+    // Returned so the button keeps loading until the next page is shown.
+    return router.replace(safeRedirect(route.query.redirect) ?? { name: 'links' })
   },
   onError: (error) => {
     setErrors(fieldErrors(error, LABELS))
@@ -62,14 +78,6 @@ function onSubmit() {
 <template>
   <AuthForm ref="authForm" title="Đăng nhập" @submit="onSubmit">
     <UAlert v-if="formError" role="alert" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="formError" />
-    <UAlert
-      v-else-if="sessionEnded"
-      role="status"
-      color="neutral"
-      variant="subtle"
-      icon="i-lucide-info"
-      title="Phiên đăng nhập đã hết hạn"
-    />
 
     <UFormField label="Email" :error="errors.email">
       <UInput
@@ -93,13 +101,6 @@ function onSubmit() {
 
     <template #actions>
       <UButton type="submit" size="lg" block :loading="isPending">Đăng nhập</UButton>
-      <!-- /terms and /privacy show the 404 page until those pages exist. -->
-      <p class="mt-3 text-center text-xs text-muted">
-        Bằng việc tiếp tục, bạn đồng ý với
-        <ULink to="/terms" class="whitespace-nowrap text-toned underline hover:text-highlighted">Điều khoản</ULink>
-        và
-        <ULink to="/privacy" class="whitespace-nowrap text-toned underline hover:text-highlighted">Chính sách quyền riêng tư</ULink>.
-      </p>
     </template>
 
     <template #footer>
