@@ -30,7 +30,8 @@ configureApiClient({
     const current = router.currentRoute.value
     if (!current.meta.requiresAuth) return
     // The login page tells the user why they are there.
-    router.replace({ name: 'login', query: { redirect: current.fullPath, reason: 'session-ended' } })
+    auth.sessionEnded = true
+    router.replace({ name: 'login', query: { redirect: current.fullPath } })
   },
 })
 
