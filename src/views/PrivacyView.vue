@@ -17,7 +17,7 @@ import { BRAND_NAME, CONTACT_EMAIL } from '@/config/brand'
       <li>Để giữ bạn đăng nhập, trình duyệt lưu một cookie phiên. Chúng tôi không dùng cookie quảng cáo hay theo dõi.</li>
     </ul>
 
-    <h2>Dữ liệu lượt click</h2>
+    <h2>Dữ liệu click</h2>
     <p>Mỗi khi ai đó mở một link ngắn, chúng tôi lưu:</p>
     <ul>
       <li>Địa chỉ IP đầy đủ</li>
@@ -25,11 +25,11 @@ import { BRAND_NAME, CONTACT_EMAIL } from '@/config/brand'
       <li>Thông tin trình duyệt và thiết bị (user agent)</li>
       <li>Quốc gia, suy ra từ địa chỉ IP</li>
     </ul>
-    <p>Dữ liệu này dùng để tạo thống kê lượt click cho chủ link.</p>
+    <p>Dữ liệu này dùng để tạo thống kê click cho chủ link.</p>
 
     <h2>Lưu trữ và xóa dữ liệu</h2>
     <ul>
-      <li>Dữ liệu được giữ cho tới khi link hoặc tài khoản bị xóa. Xóa một link sẽ xóa luôn các lượt click của link đó.</li>
+      <li>Dữ liệu được giữ cho tới khi link hoặc tài khoản bị xóa. Xóa một link sẽ xóa luôn dữ liệu click của link đó.</li>
       <li>
         Để xóa tài khoản và toàn bộ dữ liệu, hãy gửi email tới {{ CONTACT_EMAIL }}. Hiện chưa có chức năng tự xóa tài khoản
         trong ứng dụng.
@@ -38,6 +38,10 @@ import { BRAND_NAME, CONTACT_EMAIL } from '@/config/brand'
 
     <h2>Chia sẻ dữ liệu</h2>
     <p>Chúng tôi không bán hay cho thuê dữ liệu của bạn.</p>
+    <p>
+      Khi bạn tạo link, URL đích được gửi tới Google Safe Browsing để kiểm tra có phải trang lừa đảo hay phần mềm độc hại
+      không.
+    </p>
 
     <h2>Liên hệ</h2>
     <p>Mọi câu hỏi về quyền riêng tư, hãy gửi email tới {{ CONTACT_EMAIL }}.</p>

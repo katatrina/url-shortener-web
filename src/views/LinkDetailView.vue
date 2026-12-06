@@ -25,7 +25,10 @@ const { data: link, error, refetch, isFetching } = useQuery({
   queryFn: () => getLink(id),
 })
 
-const notFound = computed(() => error.value instanceof ApiError && error.value.code === 'LINK_NOT_FOUND')
+// A blocked link has no detail page: it shows as not found. The owner can still delete it from the list.
+const notFound = computed(
+  () => (error.value instanceof ApiError && error.value.code === 'LINK_NOT_FOUND') || !!link.value?.blockedAt,
+)
 const title = computed(() => {
   if (notFound.value) return 'Không tìm thấy link'
   // A link without a title goes by its short link.
