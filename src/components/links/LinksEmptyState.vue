@@ -24,7 +24,7 @@ const BAR_WIDTHS = ['w-24', 'w-32', 'w-20']
     <div class="flex flex-col items-center gap-4">
       <div class="max-w-sm text-center text-pretty">
         <h2 class="text-base font-medium text-highlighted">Chưa có link nào</h2>
-        <!-- <p class="mt-2 text-muted">Rút gọn một URL để bắt đầu theo dõi lượt click.</p> -->
+        <!-- <p class="mt-2 text-muted">Rút gọn một URL để bắt đầu theo dõi click.</p> -->
       </div>
       <UButton size="lg" @click="emit('create')">
         Tạo link
