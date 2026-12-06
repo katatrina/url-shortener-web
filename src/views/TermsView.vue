@@ -5,7 +5,7 @@ import { BRAND_NAME, CONTACT_EMAIL } from '@/config/brand'
 </script>
 
 <template>
-  <LegalPage title="Điều khoản sử dụng" updated="2026-12-05">
+  <LegalPage title="Điều khoản sử dụng" updated="2026-12-06">
     <p>{{ BRAND_NAME }} là dự án cá nhân. Khi dùng dịch vụ, bạn đồng ý với các điều khoản ngắn dưới đây.</p>
 
     <h2>Không được dùng để</h2>
@@ -14,7 +14,7 @@ import { BRAND_NAME, CONTACT_EMAIL } from '@/config/brand'
       <li>Phát tán phần mềm độc hại (malware)</li>
       <li>Dẫn tới nội dung vi phạm pháp luật Việt Nam</li>
     </ul>
-    <p>Chúng tôi có quyền xóa link vi phạm mà không cần báo trước.</p>
+    <p>Chúng tôi có quyền chặn hoặc xóa link vi phạm mà không cần báo trước.</p>
 
     <h2>Giới hạn</h2>
     <ul>

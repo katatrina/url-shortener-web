@@ -63,7 +63,7 @@ const rangeText = computed(() => RANGES.find((option) => option.value === range.
 const comparison = computed(() => {
   const previous = stats.value?.summary.previousClicks
   if (previous === null || previous === undefined) return null
-  if (previous === 0) return clicks.value > 0 ? 'Khoảng trước chưa có lượt click nào' : null
+  if (previous === 0) return clicks.value > 0 ? 'Khoảng trước chưa có click nào' : null
   const versus = `so với khoảng trước (${formatNumber(previous)})`
   if (clicks.value === previous) return `Không đổi ${versus}`
   const percent = formatNumber(Math.round((Math.abs(clicks.value - previous) / previous) * 100))
@@ -136,7 +136,7 @@ const referrers = computed(() =>
       <UCard class="col-span-2" :ui="{ header: 'p-0 sm:p-0' }">
         <template #header>
           <div class="grid grid-cols-2 divide-x divide-default">
-            <StatCard :label="`Lượt click trong ${rangeText} qua`">
+            <StatCard :label="`Click trong ${rangeText} qua`">
               <USkeleton v-if="!stats" class="my-1.5 h-6 w-20" />
               <span v-else :class="fadeIn">{{ formatNumber(clicks) }}</span>
               <template #detail>
@@ -146,7 +146,7 @@ const referrers = computed(() =>
                 </span>
               </template>
             </StatCard>
-            <StatCard label="Tổng lượt click">
+            <StatCard label="Tổng click">
               <USkeleton v-if="totalClicks === undefined" class="my-1.5 h-6 w-20" />
               <span v-else :class="fadeInTotal">{{ formatNumber(totalClicks) }}</span>
               <template #detail>Toàn thời gian</template>
@@ -163,16 +163,16 @@ const referrers = computed(() =>
             type="area"
             :data="chartItems"
             index="time"
-            :categories="[{ key: 'clicks', label: 'Lượt click' }]"
+            :categories="[{ key: 'clicks', label: 'Click' }]"
             :format="formatNumber"
             :height="256"
-            aria-label="Lượt click theo thời gian"
+            aria-label="Click theo thời gian"
           />
           <div class="sr-only">
             <table>
-              <caption>Lượt click theo thời gian</caption>
+              <caption>Click theo thời gian</caption>
               <thead>
-                <tr><th scope="col">Thời gian</th><th scope="col">Lượt click</th></tr>
+                <tr><th scope="col">Thời gian</th><th scope="col">Click</th></tr>
               </thead>
               <tbody>
                 <tr v-for="item in chartItems" :key="item.time">
@@ -183,7 +183,7 @@ const referrers = computed(() =>
             </table>
           </div>
         </div>
-        <div v-else class="flex h-64 items-center justify-center text-muted" :class="fadeIn">Chưa có lượt click nào</div>
+        <div v-else class="flex h-64 items-center justify-center text-muted" :class="fadeIn">Chưa có click nào</div>
       </UCard>
 
       <UCard title="Top quốc gia">
@@ -194,7 +194,7 @@ const referrers = computed(() =>
           </li>
         </ol>
         <TopList v-else-if="clicks" :items="countries" :total="clicks" :class="fadeIn" />
-        <div v-else class="text-center text-muted" :class="fadeIn">Chưa có lượt click nào</div>
+        <div v-else class="text-center text-muted" :class="fadeIn">Chưa có click nào</div>
       </UCard>
 
       <UCard title="Top nguồn truy cập">
@@ -205,7 +205,7 @@ const referrers = computed(() =>
           </li>
         </ol>
         <TopList v-else-if="clicks" :items="referrers" :total="clicks" :class="fadeIn" />
-        <div v-else class="text-center text-muted" :class="fadeIn">Chưa có lượt click nào</div>
+        <div v-else class="text-center text-muted" :class="fadeIn">Chưa có click nào</div>
       </UCard>
     </div>
   </section>

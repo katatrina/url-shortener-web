@@ -16,6 +16,7 @@ import {
   SLUG_MIN_LENGTH,
   TITLE_MAX_LENGTH,
   URL_MAX_LENGTH,
+  withScheme,
 } from '@/utils/validation'
 
 type Field = 'destinationUrl' | 'title' | 'slug'
@@ -26,9 +27,9 @@ const SLUG_LENGTH_MESSAGE = `Slug cần từ ${SLUG_MIN_LENGTH} đến ${SLUG_MA
 
 const MESSAGES: FieldMessageOverrides = {
   destinationUrl: {
-    REQUIRED: 'Nhập URL đích',
-    INVALID_FORMAT: 'Nhập URL đầy đủ, bắt đầu bằng http:// hoặc https://',
-    TOO_LONG: `URL đích tối đa ${formatNumber(URL_MAX_LENGTH)} ký tự`,
+    REQUIRED: 'Nhập URL',
+    INVALID_FORMAT: 'URL không hợp lệ',
+    TOO_LONG: `URL tối đa ${formatNumber(URL_MAX_LENGTH)} ký tự`,
   },
   title: { TOO_LONG: `Tiêu đề tối đa ${TITLE_MAX_LENGTH} ký tự` },
   slug: {
@@ -59,12 +60,20 @@ const CHECKS: Record<Field, (value: string) => FieldErrorCode | null> = {
 
 const { errors, onBlur, validateAll, setErrors, reset } = useFieldValidation<Field>({
   fields: ['destinationUrl', 'title', 'slug'],
-  value: (field) => values.value[field].trim(),
+  // The URL is checked as it will be sent: with https:// added when the scheme is missing.
+  value: (field) => (field === 'destinationUrl' ? withScheme(values.value[field].trim()) : values.value[field].trim()),
   check: (field, value) => {
     const code = CHECKS[field](value)
     return code && (MESSAGES[field]?.[code] ?? fieldMessage(code, LABELS[field]))
   },
 })
+
+// Shows the https:// that will be added, but only once the URL is valid: a half-typed one stays as typed.
+function onUrlBlur() {
+  onBlur('destinationUrl')
+  const url = withScheme(values.value.destinationUrl.trim())
+  if (url !== values.value.destinationUrl && !checkDestinationUrl(url)) values.value.destinationUrl = url
+}
 
 watch(visible, (open) => {
   if (!open) return
@@ -89,6 +98,11 @@ const { mutate, isPending } = useMutation({
       formError.value = null
       return
     }
+    if (error instanceof ApiError && (error.code === 'DESTINATION_URL_NOT_ALLOWED' || error.code === 'DESTINATION_URL_UNSAFE')) {
+      setErrors({ destinationUrl: errorMessage(error) })
+      formError.value = null
+      return
+    }
     if (error instanceof ApiError && error.code === 'LINK_QUOTA_EXCEEDED') {
       // The link list's count is stale; refresh it so the quota state shows there too.
       queryClient.invalidateQueries({ queryKey: linkKeys.all })
@@ -106,8 +120,10 @@ function onSubmit() {
     formError.value = null
     return
   }
+  // Valid at this point, so the field can show the URL that is sent.
+  values.value.destinationUrl = withScheme(values.value.destinationUrl.trim())
   const body = {
-    destinationUrl: values.value.destinationUrl.trim(),
+    destinationUrl: values.value.destinationUrl,
     title: values.value.title.trim(),
     slug: values.value.slug.trim(),
   }
@@ -137,10 +153,10 @@ function onSubmit() {
             v-model="values.destinationUrl"
             color="neutral"
             type="url"
-            placeholder="https://example.com/trang-can-rut-gon"
+            placeholder="example.com/trang-can-rut-gon"
             autofocus
             class="w-full"
-            @blur="onBlur('destinationUrl')"
+            @blur="onUrlBlur"
           />
         </UFormField>
 

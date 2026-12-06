@@ -15,6 +15,8 @@ const name = computed(() => props.link.title || stripProtocol(props.link.shortUr
 // Google answers with a blurry 16px globe when a site has no favicon; ours is sharper.
 const tooSmall = ref<string | null>(null)
 const favicon = computed(() => {
+  // A blocked destination gets no favicon request.
+  if (props.link.blockedAt) return undefined
   const url = faviconUrl(props.link.destinationUrl)
   return url && url !== tooSmall.value ? url : undefined
 })
@@ -37,29 +39,46 @@ const detail = computed(() => ({ name: 'link-detail', params: { id: props.link.i
     <UAvatar
       :src="favicon"
       alt=""
-      icon="i-lucide-globe"
+      :icon="link.blockedAt ? 'i-lucide-ban' : 'i-lucide-globe'"
       loading="lazy"
       referrerpolicy="no-referrer"
       @load="onFaviconLoad"
       class="size-10 border border-default bg-default"
-      :ui="{ image: 'size-5 rounded-none object-contain', icon: 'size-5' }"
+      :ui="{ image: 'size-5 rounded-none object-contain', icon: ['size-5', link.blockedAt && 'text-error'] }"
     />
 
     <div class="min-w-0 flex-1">
-      <ULink
-        :to="detail"
-        :title="link.title || undefined"
-        class="block w-fit max-w-full truncate rounded-none py-0.5 text-base hover:underline"
-        :class="link.title ? 'font-semibold text-highlighted hover:text-highlighted' : 'font-normal text-muted hover:text-muted'"
-      >
-        {{ link.title || 'untitled' }}
-      </ULink>
+      <div class="flex items-center gap-2">
+        <!-- A blocked link has no detail page, so its title is plain text. -->
+        <span
+          v-if="link.blockedAt"
+          :title="link.title || undefined"
+          class="block min-w-0 truncate py-0.5 text-base"
+          :class="link.title ? 'font-semibold text-highlighted' : 'font-normal text-muted'"
+        >
+          {{ link.title || 'untitled' }}
+        </span>
+        <ULink
+          v-else
+          :to="detail"
+          :title="link.title || undefined"
+          class="block min-w-0 truncate rounded-none py-0.5 text-base hover:underline"
+          :class="link.title ? 'font-semibold text-highlighted hover:text-highlighted' : 'font-normal text-muted hover:text-muted'"
+        >
+          {{ link.title || 'untitled' }}
+        </ULink>
+      </div>
       <div class="flex items-center gap-1">
         <span class="max-w-1/2 shrink-0 truncate" :title="link.shortUrl">{{ stripProtocol(link.shortUrl) }}</span>
-        <CopyButton :text="link.shortUrl" />
+        <CopyButton v-if="!link.blockedAt" :text="link.shortUrl" />
         <UIcon name="i-lucide-arrow-right" class="size-4 shrink-0 text-muted" />
+        <!-- Not clickable: opening it would skip the block. -->
+        <span v-if="link.blockedAt" class="truncate text-error" :title="link.destinationUrl">
+          {{ stripProtocol(link.destinationUrl) }}
+        </span>
         <!-- relative: keeps the sr-only text inside the truncated box, so it can't widen the page. -->
         <ULink
+          v-else
           :to="link.destinationUrl"
           external
           target="_blank"
@@ -72,13 +91,14 @@ const detail = computed(() => ({ name: 'link-detail', params: { id: props.link.i
       </div>
     </div>
 
-    <span class="shrink-0 text-muted tabular-nums" :title="`Ngày tạo: ${formatDate(link.createdAt)} ${formatTime(link.createdAt)}`">
+    <span v-if="!link.blockedAt" class="shrink-0 text-muted tabular-nums" :title="`Ngày tạo: ${formatDate(link.createdAt)} ${formatTime(link.createdAt)}`">
       {{ formatDate(link.createdAt) }}
     </span>
     <!-- Fixed width, so the dates line up across rows. -->
     <div class="flex w-40 shrink-0 justify-end">
       <!-- A quiet badge: gray fill, blue icon once there are clicks. -->
       <ULink
+        v-if="!link.blockedAt"
         raw
         :to="detail"
         class="flex items-center gap-1 rounded-md border border-default bg-muted px-1.5 py-0.5 whitespace-nowrap text-toned tabular-nums transition-colors hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"

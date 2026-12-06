@@ -31,6 +31,8 @@ export type ErrorCode =
   | 'SLUG_ALREADY_EXISTS'
   | 'LINK_QUOTA_EXCEEDED'
   | 'LINK_NOT_FOUND'
+  | 'DESTINATION_URL_NOT_ALLOWED'
+  | 'DESTINATION_URL_UNSAFE'
   | 'USER_NOT_FOUND'
 
 export type FieldErrorCode = 'REQUIRED' | 'INVALID_FORMAT' | 'TOO_SHORT' | 'TOO_LONG' | 'INVALID'
@@ -84,6 +86,8 @@ export interface Link {
   destinationUrl: string
   title: string
   isCustomSlug: boolean
+  /** Set when the destination was found unsafe; the short link then shows a warning page. */
+  blockedAt: string | null
   clicks: number
   createdAt: string
   updatedAt: string

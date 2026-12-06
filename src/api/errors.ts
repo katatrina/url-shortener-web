@@ -15,6 +15,8 @@ const GENERIC_MESSAGES: Partial<Record<ApiError['code'], string>> = {
   SLUG_ALREADY_EXISTS: 'Slug này đã được dùng, chọn slug khác',
   LINK_QUOTA_EXCEEDED: 'Bạn đã dùng hết 10 link. Xóa bớt link để tạo link mới',
   LINK_NOT_FOUND: 'Link không tồn tại hoặc đã bị xóa',
+  DESTINATION_URL_NOT_ALLOWED: 'Không hỗ trợ URL này',
+  DESTINATION_URL_UNSAFE: 'URL không an toàn',
 }
 
 const FALLBACK_MESSAGE = 'Đã có lỗi xảy ra. Hãy thử lại'

@@ -48,9 +48,25 @@ export const charCount = (s: string) => [...s].length
 
 export function checkDestinationUrl(url: string): FieldErrorCode | null {
   if (!url) return 'REQUIRED'
-  if (!isHttpUrl(url)) return 'INVALID_FORMAT'
+  if (!isHttpUrl(url) || !hasDottedHost(url)) return 'INVALID_FORMAT'
   if (charCount(url) > URL_MAX_LENGTH) return 'TOO_LONG'
   return null
+}
+
+/** Adds https:// to a URL typed without a scheme, e.g. "example.com/page". */
+export function withScheme(url: string): string {
+  return url && !url.includes('://') ? `https://${url}` : url
+}
+
+// Stricter than `http_url`: a host without a dot ("https://exa", "http://https://…") is a typo or a local
+// network name, which the backend refuses anyway. IPv6 hosts are bracketed and have no dots.
+function hasDottedHost(url: string): boolean {
+  try {
+    const host = new URL(url).hostname
+    return host.startsWith('[') || host.includes('.')
+  } catch {
+    return true
+  }
 }
 
 export function checkTitle(title: string): FieldErrorCode | null {
