@@ -32,7 +32,7 @@ const detail = computed(() => ({ name: 'link-detail', params: { id: props.link.i
 
 <template>
   <li
-    class="flex items-center gap-4 rounded-xl border border-default px-4 py-3 transition hover:shadow-md"
+    class="group flex items-center gap-4 rounded-xl border border-default px-4 py-3 transition hover:shadow-md"
     :class="highlighted && 'bg-elevated'"
   >
     <!-- Falls back to the globe when there is no favicon or it can't be loaded. -->
@@ -107,6 +107,24 @@ const detail = computed(() => ({ name: 'link-detail', params: { id: props.link.i
         {{ formatNumber(link.clicks) }} click
       </ULink>
     </div>
-    <LinkActionsMenu :label="`Thao tác với ${name}`" @delete="emit('delete')" />
+    <LinkActionsMenu v-if="!link.blockedAt" :label="`Thao tác với ${name}`" @delete="emit('delete')" />
+    <!-- A blocked link can't be deleted; the lock shows on hover and leads to the contact page.
+         Shifted left into the empty click column so the tooltip stays centered. -->
+    <UTooltip
+      v-else
+      text="Liên hệ để mở khóa"
+      :delay-duration="0"
+      :content="{ side: 'top' }"
+      :ui="{ content: 'h-auto text-sm' }"
+    >
+      <UButton
+        :to="{ name: 'contact' }"
+        icon="i-lucide-lock-open"
+        color="neutral"
+        variant="ghost"
+        :aria-label="`Liên hệ để mở khóa ${name}`"
+        class="shrink-0 -translate-x-16 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+      />
+    </UTooltip>
   </li>
 </template>

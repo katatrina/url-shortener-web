@@ -25,7 +25,7 @@ const { data: link, error, refetch, isFetching } = useQuery({
   queryFn: () => getLink(id),
 })
 
-// A blocked link has no detail page: it shows as not found. The owner can still delete it from the list.
+// A blocked link has no detail page: it shows as not found.
 const notFound = computed(
   () => (error.value instanceof ApiError && error.value.code === 'LINK_NOT_FOUND') || !!link.value?.blockedAt,
 )
