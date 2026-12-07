@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// Shared frame of the Privacy and Terms pages.
+// Shared frame of the Privacy, Terms and Contact pages.
 import { BRAND_NAME } from '@/config/brand'
 import { formatDate } from '@/utils/format'
 
-defineProps<{ title: string; updated: string }>()
+defineProps<{ title: string; updated?: string }>()
 </script>
 
 <template>
@@ -13,7 +13,7 @@ defineProps<{ title: string; updated: string }>()
   >
     <ULink :to="{ name: 'home' }" class="font-extrabold text-highlighted hover:text-highlighted">{{ BRAND_NAME }}</ULink>
     <h1 class="mt-8 text-3xl font-bold text-highlighted">{{ title }}</h1>
-    <p class="text-sm text-muted">Cập nhật lần cuối: {{ formatDate(updated) }}</p>
+    <p v-if="updated" class="text-sm text-muted">Cập nhật lần cuối: {{ formatDate(updated) }}</p>
     <slot />
   </article>
 </template>
