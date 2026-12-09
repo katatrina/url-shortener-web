@@ -5,11 +5,13 @@ import { ApiError } from '@/api/client'
 import { errorMessage } from '@/api/errors'
 import { LINK_QUOTA, linkKeys, listLinks } from '@/api/links'
 import type { Link } from '@/api/types'
+import LoadingButton from '@/components/LoadingButton.vue'
 import CreateLinkModal from '@/components/links/CreateLinkModal.vue'
 import DeleteLinkModal from '@/components/links/DeleteLinkModal.vue'
 import LinkRow from '@/components/links/LinkRow.vue'
 import LinkRowSkeleton from '@/components/links/LinkRowSkeleton.vue'
 import LinksEmptyState from '@/components/links/LinksEmptyState.vue'
+import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { isHttpUrl } from '@/utils/validation'
 
 const HIGHLIGHT_MS = 3000
@@ -29,6 +31,9 @@ watch(errorUpdateCount, () => {
 
 // Fade the list in only when it replaces the skeleton, not when it comes from the cache.
 const fadeIn = links.value === undefined && 'animate-fade-in-fast'
+
+// Shown right away and for at least 400ms, so a fast retry that fails again still shows it ran.
+const retrying = useDelayedFlag(isFetching, 0, 400)
 
 const quotaReached = computed(() => (links.value?.length ?? 0) >= LINK_QUOTA)
 // Until the list loads, whether the quota is reached is unknown.
@@ -109,7 +114,7 @@ onBeforeUnmount(() => {
         orientation="horizontal"
       >
         <template #actions>
-          <UButton color="neutral" variant="outline" :loading="isFetching" @click="refetch()">Thử lại</UButton>
+          <LoadingButton color="neutral" variant="outline" :loading="retrying" @click="refetch()">Thử lại</LoadingButton>
         </template>
       </UAlert>
 

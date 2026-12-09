@@ -5,7 +5,9 @@ import { useQuery } from '@tanstack/vue-query'
 import { errorMessage } from '@/api/errors'
 import { getLinkStats, linkKeys } from '@/api/links'
 import type { StatsRange } from '@/api/types'
+import LoadingButton from '@/components/LoadingButton.vue'
 import StatCard from '@/components/StatCard.vue'
+import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { countryName, formatDate, formatNumber, formatTime } from '@/utils/format'
 import TopList from './TopList.vue'
 
@@ -54,6 +56,9 @@ const {
 
 // Fade numbers in only when they replace a skeleton, not when they come from the cache.
 const fadeIn = stats.value === undefined && 'animate-fade-in-fast'
+
+// Shown right away and for at least 400ms, so a fast retry that fails again still shows it ran.
+const retrying = useDelayedFlag(isFetching, 0, 400)
 const fadeInTotal = props.totalClicks === undefined && 'animate-fade-in-fast'
 
 const clicks = computed(() => stats.value?.summary.clicks ?? 0)
@@ -128,7 +133,7 @@ const referrers = computed(() =>
       orientation="horizontal"
     >
       <template #actions>
-        <UButton color="neutral" variant="outline" :loading="isFetching" @click="refetch()">Thử lại</UButton>
+        <LoadingButton color="neutral" variant="outline" :loading="retrying" @click="refetch()">Thử lại</LoadingButton>
       </template>
     </UAlert>
 
