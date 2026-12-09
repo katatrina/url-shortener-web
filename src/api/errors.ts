@@ -6,17 +6,19 @@ const GENERIC_MESSAGES: Partial<Record<ApiError['code'], string>> = {
   NETWORK_ERROR: 'Không thể kết nối tới máy chủ. Hãy kiểm tra mạng và thử lại',
   INTERNAL_SERVER_ERROR: 'Máy chủ gặp lỗi. Hãy thử lại sau',
   INVALID_RESPONSE: 'Phản hồi từ máy chủ không hợp lệ. Hãy thử lại sau',
-  INCORRECT_CREDENTIALS: 'Email hoặc mật khẩu không đúng',
-  EMAIL_ALREADY_EXISTS: 'Email này đã có tài khoản',
+  INCORRECT_CREDENTIALS: 'Email hoặc mật khẩu không chính xác',
+  EMAIL_ALREADY_EXISTS: 'Email đã tồn tại',
   UNAUTHORIZED: 'Phiên đăng nhập đã hết hạn',
   PAYLOAD_TOO_LARGE: 'Dữ liệu gửi lên quá lớn',
   INVALID_JSON_FORMAT: 'Dữ liệu gửi lên không hợp lệ',
   VALIDATION_FAILED: 'Thông tin chưa hợp lệ. Hãy kiểm tra lại các ô bên dưới',
-  SLUG_ALREADY_EXISTS: 'Slug này đã được dùng, chọn slug khác',
+  SLUG_ALREADY_EXISTS: 'Slug trùng: Link này đã tồn tại',
   LINK_QUOTA_EXCEEDED: 'Bạn đã dùng hết 10 link. Xóa bớt link để tạo link mới',
   LINK_NOT_FOUND: 'Link không tồn tại hoặc đã bị xóa',
   DESTINATION_URL_NOT_ALLOWED: 'Không hỗ trợ URL này',
   DESTINATION_URL_UNSAFE: 'URL không an toàn',
+  // No wait time: the same text on every retry keeps the form still. Long waits count down in the form error (useRetryCountdown).
+  RATE_LIMITED: 'Thao tác quá nhanh, hãy thử lại sau',
 }
 
 const FALLBACK_MESSAGE = 'Đã có lỗi xảy ra. Hãy thử lại'
@@ -25,6 +27,11 @@ const FALLBACK_MESSAGE = 'Đã có lỗi xảy ra. Hãy thử lại'
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return GENERIC_MESSAGES[error.code] ?? FALLBACK_MESSAGE
   return FALLBACK_MESSAGE
+}
+
+/** Seconds below a minute, otherwise minutes rounded up. */
+export function formatWait(seconds: number): string {
+  return seconds < 60 ? `${seconds} giây` : `${Math.ceil(seconds / 60)} phút`
 }
 
 /** How a form names each backend field, e.g. `{ email: 'Email', password: 'Mật khẩu' }`. */

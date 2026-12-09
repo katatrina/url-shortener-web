@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { ref, useId, watch } from 'vue'
+import { nextTick, ref, useId, watch } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { ApiError } from '@/api/client'
 import { errorMessage, fieldErrors, fieldMessage, type FieldMessageOverrides } from '@/api/errors'
 import { createLink, linkKeys, SHORT_URL_BASE } from '@/api/links'
 import type { CreateLinkRequest, FieldErrorCode, Link } from '@/api/types'
+import FormError from '@/components/FormError.vue'
+import LoadingButton from '@/components/LoadingButton.vue'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { useFieldValidation } from '@/composables/useFieldValidation'
+import { useRetryCountdown } from '@/composables/useRetryCountdown'
 import { formatNumber } from '@/utils/format'
 import {
   checkDestinationUrl,
@@ -58,7 +61,7 @@ const CHECKS: Record<Field, (value: string) => FieldErrorCode | null> = {
   slug: checkSlug,
 }
 
-const { errors, onBlur, validateAll, setErrors, reset } = useFieldValidation<Field>({
+const { errors, blocked, onBlur, validateAll, setErrors, reset } = useFieldValidation<Field>({
   fields: ['destinationUrl', 'title', 'slug'],
   // The URL is checked as it will be sent: with https:// added when the scheme is missing.
   value: (field) => (field === 'destinationUrl' ? withScheme(values.value[field].trim()) : values.value[field].trim()),
@@ -82,6 +85,8 @@ watch(visible, (open) => {
   formError.value = null
 })
 
+const { locked: rateLocked, message: retryMessage, start: startRetryCountdown } = useRetryCountdown()
+
 const { mutate, isPending } = useMutation({
   mutationFn: createLink,
   onSuccess: (link) => {
@@ -93,6 +98,8 @@ const { mutate, isPending } = useMutation({
     emit('created', link)
   },
   onError: (error) => {
+    // A long wait counts down in place of the form error.
+    if (startRetryCountdown(error)) return
     if (error instanceof ApiError && error.code === 'SLUG_ALREADY_EXISTS') {
       setErrors({ slug: errorMessage(error) })
       formError.value = null
@@ -115,9 +122,12 @@ const { mutate, isPending } = useMutation({
 const showPending = useDelayedFlag(isPending)
 
 function onSubmit() {
-  if (isPending.value || !visible.value) return
+  if (isPending.value || rateLocked.value || !visible.value) return
+  // Cleared on every submit, so a repeated error shows up again.
+  formError.value = null
   if (!validateAll()) {
-    formError.value = null
+    // Moves focus to the first field showing an error, once the errors have rendered.
+    nextTick(() => document.getElementById(formId)?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
     return
   }
   // Valid at this point, so the field can show the URL that is sent.
@@ -138,15 +148,9 @@ function onSubmit() {
 <template>
   <UModal v-model:open="visible" title="Link mới" :ui="{ content: 'max-w-2xl', footer: 'bg-muted' }">
     <template #body>
-      <UForm :id="formId" :state="values" novalidate class="flex flex-col gap-4" @submit="onSubmit">
-        <UAlert
-          v-if="formError"
-          role="alert"
-          color="error"
-          variant="subtle"
-          icon="i-lucide-circle-alert"
-          :title="formError"
-        />
+      <!-- No loading-auto: it disables the fields during submit, so focus can't move to the invalid one. -->
+      <UForm :id="formId" :state="values" :loading-auto="false" novalidate class="flex flex-col gap-4" @submit="onSubmit">
+        <FormError :message="retryMessage ?? formError" />
 
         <UFormField label="URL đích" required :error="errors.destinationUrl">
           <UInput
@@ -187,7 +191,7 @@ function onSubmit() {
     <template #footer>
       <div class="flex w-full justify-end gap-2">
         <UButton color="neutral" variant="ghost" @click="visible = false">Hủy</UButton>
-        <UButton type="submit" :form="formId" :loading="showPending" class="pe-1.5">
+        <LoadingButton type="submit" :form="formId" :loading="showPending" :inactive="blocked || rateLocked" class="pe-1.5">
           Tạo link
           <!-- Enter in any field submits the form. -->
           <template #trailing>
@@ -195,7 +199,7 @@ function onSubmit() {
               <UIcon name="i-lucide-corner-down-left" class="size-3.5 opacity-80" />
             </span>
           </template>
-        </UButton>
+        </LoadingButton>
       </div>
     </template>
   </UModal>

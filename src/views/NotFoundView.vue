@@ -13,8 +13,7 @@ const back = computed(() =>
 </script>
 
 <template>
-  <!-- font-sans: the legacy .public-page style still sets Open Sans. -->
-  <div class="flex justify-center pt-[15vh] font-sans">
+  <div class="flex justify-center pt-[15vh]">
     <UEmpty
       icon="i-lucide-file-question"
       title="Không tìm thấy trang"

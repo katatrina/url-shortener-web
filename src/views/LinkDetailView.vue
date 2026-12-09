@@ -5,11 +5,13 @@ import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { ApiError } from '@/api/client'
 import { errorMessage } from '@/api/errors'
 import { getLink, linkKeys } from '@/api/links'
+import LoadingButton from '@/components/LoadingButton.vue'
 import AnimatedCopyIcon from '@/components/icons/AnimatedCopyIcon.vue'
 import DeleteLinkModal from '@/components/links/DeleteLinkModal.vue'
 import LinkActionsMenu from '@/components/links/LinkActionsMenu.vue'
 import LinkStatsSection from '@/components/links/LinkStatsSection.vue'
 import { useCopy } from '@/composables/useCopy'
+import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { formatDate, formatTime, stripProtocol } from '@/utils/format'
 
 const route = useRoute()
@@ -37,6 +39,9 @@ const title = computed(() => {
 
 // Fade the header in only when it replaces the skeleton, not when it comes from the cache.
 const fadeIn = link.value === undefined && 'animate-fade-in-fast'
+
+// Shown right away and for at least 400ms, so a fast retry that fails again still shows it ran.
+const retrying = useDelayedFlag(isFetching, 0, 400)
 
 const deleteOpen = ref(false)
 
@@ -94,7 +99,7 @@ async function onDeleted() {
         orientation="horizontal"
       >
         <template #actions>
-          <UButton color="neutral" variant="outline" :loading="isFetching" @click="refetch()">Thử lại</UButton>
+          <LoadingButton color="neutral" variant="outline" :loading="retrying" @click="refetch()">Thử lại</LoadingButton>
         </template>
       </UAlert>
 

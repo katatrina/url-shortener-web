@@ -18,8 +18,7 @@ defineExpose({ focusFirstInvalid })
 </script>
 
 <template>
-  <!-- font-sans: the legacy .public-page style still sets Open Sans. -->
-  <div class="isolate flex justify-center pt-[3vh] font-sans text-sm text-default">
+  <div class="isolate flex justify-center pt-[3vh] text-sm text-default">
     <!-- Faint dot grid that fades out toward the edges, so the page isn't a blank sheet. -->
     <div
       aria-hidden="true"
