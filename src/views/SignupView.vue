@@ -8,7 +8,9 @@ import { errorMessage, fieldErrors, fieldMessage, type FieldMessageOverrides } f
 import type { FieldErrorCode } from '@/api/types'
 import AuthForm from '@/components/AuthForm.vue'
 import PasswordInput from '@/components/PasswordInput.vue'
+import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { useFieldValidation } from '@/composables/useFieldValidation'
+import { useRetryCountdown } from '@/composables/useRetryCountdown'
 import { safeRedirect } from '@/router/redirect'
 import { useAuthStore } from '@/stores/auth'
 import {
@@ -59,6 +61,8 @@ const takenEmail = ref<string | null>(null)
 const emailTaken = computed(() => Boolean(errors.value.email) && takenEmail.value === form.email.trim())
 const redirectQuery = computed(() => (route.query.redirect ? { redirect: route.query.redirect } : {}))
 
+const { locked: rateLocked, message: rateMessage, start: startRetryCountdown } = useRetryCountdown()
+
 const { mutate, isPending } = useMutation({
   mutationFn: signup,
   onSuccess: (user) => {
@@ -67,6 +71,10 @@ const { mutate, isPending } = useMutation({
     return router.replace(safeRedirect(route.query.redirect) ?? { name: 'links' })
   },
   onError: (error) => {
+    if (startRetryCountdown(error)) {
+      formError.value = null
+      return
+    }
     if (error instanceof ApiError && error.code === 'EMAIL_ALREADY_EXISTS') {
       takenEmail.value = form.email.trim()
       setErrors({ email: errorMessage(error) })
@@ -80,8 +88,10 @@ const { mutate, isPending } = useMutation({
   },
 })
 
+const showPending = useDelayedFlag(isPending)
+
 function onSubmit() {
-  if (isPending.value) return
+  if (isPending.value || rateLocked.value) return
   if (!validateAll()) {
     formError.value = null
     authForm.value?.focusFirstInvalid()
@@ -93,7 +103,14 @@ function onSubmit() {
 
 <template>
   <AuthForm ref="authForm" title="Đăng ký" @submit="onSubmit">
-    <UAlert v-if="formError" role="alert" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="formError" />
+    <UAlert
+      v-if="rateMessage ?? formError"
+      role="alert"
+      color="error"
+      variant="subtle"
+      icon="i-lucide-circle-alert"
+      :title="rateMessage ?? formError ?? undefined"
+    />
 
     <UFormField label="Email" :error="errors.email">
       <UInput
@@ -124,7 +141,7 @@ function onSubmit() {
     </UFormField>
 
     <template #actions>
-      <UButton type="submit" size="lg" block :loading="isPending">Đăng ký</UButton>
+      <UButton type="submit" size="lg" block :loading="showPending" :disabled="rateLocked">Đăng ký</UButton>
       <!-- New tab, so what's typed in the form isn't lost. -->
       <p class="mt-3 text-center text-xs text-muted">
         Bằng việc đăng ký, bạn đồng ý với

@@ -7,7 +7,9 @@ import { login } from '@/api/auth'
 import { errorMessage, fieldErrors, fieldMessage } from '@/api/errors'
 import AuthForm from '@/components/AuthForm.vue'
 import PasswordInput from '@/components/PasswordInput.vue'
+import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { useFieldValidation } from '@/composables/useFieldValidation'
+import { useRetryCountdown } from '@/composables/useRetryCountdown'
 import { safeRedirect } from '@/router/redirect'
 import { useAuthStore } from '@/stores/auth'
 
@@ -50,6 +52,8 @@ onMounted(() => {
 })
 onBeforeUnmount(() => toast.remove(SESSION_TOAST_ID))
 
+const { locked: rateLocked, message: rateMessage, start: startRetryCountdown } = useRetryCountdown()
+
 const { mutate, isPending } = useMutation({
   mutationFn: login,
   onSuccess: (user) => {
@@ -58,14 +62,20 @@ const { mutate, isPending } = useMutation({
     return router.replace(safeRedirect(route.query.redirect) ?? { name: 'links' })
   },
   onError: (error) => {
+    if (startRetryCountdown(error)) {
+      formError.value = null
+      return
+    }
     setErrors(fieldErrors(error, LABELS))
     formError.value = Object.keys(errors.value).length ? null : errorMessage(error)
     if (!formError.value) authForm.value?.focusFirstInvalid()
   },
 })
 
+const showPending = useDelayedFlag(isPending)
+
 function onSubmit() {
-  if (isPending.value) return
+  if (isPending.value || rateLocked.value) return
   if (!validateAll()) {
     formError.value = null
     authForm.value?.focusFirstInvalid()
@@ -77,7 +87,14 @@ function onSubmit() {
 
 <template>
   <AuthForm ref="authForm" title="Đăng nhập" @submit="onSubmit">
-    <UAlert v-if="formError" role="alert" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="formError" />
+    <UAlert
+      v-if="rateMessage ?? formError"
+      role="alert"
+      color="error"
+      variant="subtle"
+      icon="i-lucide-circle-alert"
+      :title="rateMessage ?? formError ?? undefined"
+    />
 
     <UFormField label="Email" :error="errors.email">
       <UInput
@@ -100,7 +117,7 @@ function onSubmit() {
     </UFormField>
 
     <template #actions>
-      <UButton type="submit" size="lg" block :loading="isPending">Đăng nhập</UButton>
+      <UButton type="submit" size="lg" block :loading="showPending" :disabled="rateLocked">Đăng nhập</UButton>
     </template>
 
     <template #footer>

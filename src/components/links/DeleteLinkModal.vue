@@ -6,6 +6,7 @@ import { errorMessage } from '@/api/errors'
 import { deleteLink, linkKeys } from '@/api/links'
 import type { Link } from '@/api/types'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
+import { useRetryCountdown } from '@/composables/useRetryCountdown'
 import { stripProtocol } from '@/utils/format'
 
 const props = defineProps<{ link: Link | null }>()
@@ -21,10 +22,13 @@ watch(visible, (open) => {
   if (open) error.value = null
 })
 
+const { locked: rateLocked, message: rateMessage, start: startRetryCountdown } = useRetryCountdown()
+
 const { mutate, isPending } = useMutation({
   mutationFn: deleteLink,
   onSuccess: (_data, id) => onDeleted(id),
   onError: (err, id) => {
+    if (startRetryCountdown(err)) return
     // Already deleted somewhere else: same result for the user.
     if (err instanceof ApiError && err.code === 'LINK_NOT_FOUND') return onDeleted(id)
     error.value = errorMessage(err)
@@ -56,7 +60,7 @@ function onAfterLeave() {
 }
 
 function onDelete() {
-  if (!props.link || isPending.value || deleted) return
+  if (!props.link || isPending.value || rateLocked.value || deleted) return
   error.value = null
   mutate(props.link.id)
 }
@@ -74,7 +78,14 @@ function onDelete() {
   >
     <template #body>
       <div class="flex flex-col gap-4">
-        <UAlert v-if="error" role="alert" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="error" />
+        <UAlert
+          v-if="rateMessage ?? error"
+          role="alert"
+          color="error"
+          variant="subtle"
+          icon="i-lucide-circle-alert"
+          :title="rateMessage ?? error ?? undefined"
+        />
         <div v-if="link" class="rounded-lg border border-default px-4 py-3 text-sm">
           <div class="line-clamp-2 font-semibold wrap-anywhere text-highlighted">{{ link.title || stripProtocol(link.shortUrl) }}</div>
           <div v-if="link.title" class="wrap-anywhere">{{ stripProtocol(link.shortUrl) }}</div>
@@ -90,7 +101,7 @@ function onDelete() {
     <template #footer>
       <div class="flex w-full justify-end gap-2">
         <UButton color="neutral" variant="ghost" :disabled="showPending" @click="close">Hủy</UButton>
-        <UButton color="error" :loading="showPending" @click="onDelete">Xóa</UButton>
+        <UButton color="error" :loading="showPending" :disabled="rateLocked" @click="onDelete">Xóa</UButton>
       </div>
     </template>
   </UModal>

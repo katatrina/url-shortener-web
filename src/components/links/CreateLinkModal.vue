@@ -7,6 +7,7 @@ import { createLink, linkKeys, SHORT_URL_BASE } from '@/api/links'
 import type { CreateLinkRequest, FieldErrorCode, Link } from '@/api/types'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { useFieldValidation } from '@/composables/useFieldValidation'
+import { useRetryCountdown } from '@/composables/useRetryCountdown'
 import { formatNumber } from '@/utils/format'
 import {
   checkDestinationUrl,
@@ -82,6 +83,8 @@ watch(visible, (open) => {
   formError.value = null
 })
 
+const { locked: rateLocked, message: rateMessage, start: startRetryCountdown } = useRetryCountdown()
+
 const { mutate, isPending } = useMutation({
   mutationFn: createLink,
   onSuccess: (link) => {
@@ -93,6 +96,10 @@ const { mutate, isPending } = useMutation({
     emit('created', link)
   },
   onError: (error) => {
+    if (startRetryCountdown(error)) {
+      formError.value = null
+      return
+    }
     if (error instanceof ApiError && error.code === 'SLUG_ALREADY_EXISTS') {
       setErrors({ slug: errorMessage(error) })
       formError.value = null
@@ -115,7 +122,7 @@ const { mutate, isPending } = useMutation({
 const showPending = useDelayedFlag(isPending)
 
 function onSubmit() {
-  if (isPending.value || !visible.value) return
+  if (isPending.value || rateLocked.value || !visible.value) return
   if (!validateAll()) {
     formError.value = null
     return
@@ -140,12 +147,12 @@ function onSubmit() {
     <template #body>
       <UForm :id="formId" :state="values" novalidate class="flex flex-col gap-4" @submit="onSubmit">
         <UAlert
-          v-if="formError"
+          v-if="rateMessage ?? formError"
           role="alert"
           color="error"
           variant="subtle"
           icon="i-lucide-circle-alert"
-          :title="formError"
+          :title="rateMessage ?? formError ?? undefined"
         />
 
         <UFormField label="URL đích" required :error="errors.destinationUrl">
@@ -187,7 +194,7 @@ function onSubmit() {
     <template #footer>
       <div class="flex w-full justify-end gap-2">
         <UButton color="neutral" variant="ghost" @click="visible = false">Hủy</UButton>
-        <UButton type="submit" :form="formId" :loading="showPending" class="pe-1.5">
+        <UButton type="submit" :form="formId" :loading="showPending" :disabled="rateLocked" class="pe-1.5">
           Tạo link
           <!-- Enter in any field submits the form. -->
           <template #trailing>
