@@ -17,22 +17,16 @@ const GENERIC_MESSAGES: Partial<Record<ApiError['code'], string>> = {
   LINK_NOT_FOUND: 'Link không tồn tại hoặc đã bị xóa',
   DESTINATION_URL_NOT_ALLOWED: 'Không hỗ trợ URL này',
   DESTINATION_URL_UNSAFE: 'URL không an toàn',
+  // No wait time: the same text on every retry keeps the form still. Long waits count down on the button.
+  RATE_LIMITED: 'Bạn thao tác quá nhanh, hãy thử lại sau',
 }
 
 const FALLBACK_MESSAGE = 'Đã có lỗi xảy ra. Hãy thử lại'
 
 /** One-line message for an Alert. */
 export function errorMessage(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.code === 'RATE_LIMITED') return rateLimitMessage(error.retryAfter)
-    return GENERIC_MESSAGES[error.code] ?? FALLBACK_MESSAGE
-  }
+  if (error instanceof ApiError) return GENERIC_MESSAGES[error.code] ?? FALLBACK_MESSAGE
   return FALLBACK_MESSAGE
-}
-
-export function rateLimitMessage(retryAfter?: number): string {
-  if (!retryAfter) return 'Bạn thao tác quá nhanh, hãy thử lại sau'
-  return `Bạn thao tác quá nhanh, thử lại sau ${formatWait(retryAfter)}`
 }
 
 /** Seconds below a minute, otherwise minutes rounded up. */

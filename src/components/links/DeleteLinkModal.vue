@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { ApiError } from '@/api/client'
-import { errorMessage, rateLimitMessage } from '@/api/errors'
+import { errorMessage } from '@/api/errors'
 import { deleteLink, linkKeys } from '@/api/links'
 import type { Link } from '@/api/types'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
@@ -28,11 +28,7 @@ const { mutate, isPending } = useMutation({
   mutationFn: deleteLink,
   onSuccess: (_data, id) => onDeleted(id),
   onError: (err, id) => {
-    if (startRetryCountdown(err)) {
-      // No countdown here: the button shows it, so the alert stays still.
-      error.value = rateLimitMessage()
-      return
-    }
+    startRetryCountdown(err)
     // Already deleted somewhere else: same result for the user.
     if (err instanceof ApiError && err.code === 'LINK_NOT_FOUND') return onDeleted(id)
     error.value = errorMessage(err)

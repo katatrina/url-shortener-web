@@ -2,7 +2,7 @@
 import { ref, useId, watch } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { ApiError } from '@/api/client'
-import { errorMessage, fieldErrors, fieldMessage, rateLimitMessage, type FieldMessageOverrides } from '@/api/errors'
+import { errorMessage, fieldErrors, fieldMessage, type FieldMessageOverrides } from '@/api/errors'
 import { createLink, linkKeys, SHORT_URL_BASE } from '@/api/links'
 import type { CreateLinkRequest, FieldErrorCode, Link } from '@/api/types'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
@@ -96,11 +96,7 @@ const { mutate, isPending } = useMutation({
     emit('created', link)
   },
   onError: (error) => {
-    if (startRetryCountdown(error)) {
-      // No countdown here: the button shows it, so the alert stays still.
-      formError.value = rateLimitMessage()
-      return
-    }
+    startRetryCountdown(error)
     if (error instanceof ApiError && error.code === 'SLUG_ALREADY_EXISTS') {
       setErrors({ slug: errorMessage(error) })
       formError.value = null

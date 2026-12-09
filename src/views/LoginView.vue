@@ -4,7 +4,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef } f
 import { useRoute, useRouter } from 'vue-router'
 import { useMutation } from '@tanstack/vue-query'
 import { login } from '@/api/auth'
-import { errorMessage, fieldErrors, fieldMessage, rateLimitMessage } from '@/api/errors'
+import { errorMessage, fieldErrors, fieldMessage } from '@/api/errors'
 import AuthForm from '@/components/AuthForm.vue'
 import PasswordInput from '@/components/PasswordInput.vue'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
@@ -62,11 +62,7 @@ const { mutate, isPending } = useMutation({
     return router.replace(safeRedirect(route.query.redirect) ?? { name: 'links' })
   },
   onError: (error) => {
-    if (startRetryCountdown(error)) {
-      // No countdown here: the button shows it, so the alert stays still.
-      formError.value = rateLimitMessage()
-      return
-    }
+    startRetryCountdown(error)
     setErrors(fieldErrors(error, LABELS))
     formError.value = Object.keys(errors.value).length ? null : errorMessage(error)
     if (!formError.value) authForm.value?.focusFirstInvalid()

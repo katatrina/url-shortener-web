@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useMutation } from '@tanstack/vue-query'
 import { signup } from '@/api/auth'
 import { ApiError } from '@/api/client'
-import { errorMessage, fieldErrors, fieldMessage, rateLimitMessage, type FieldMessageOverrides } from '@/api/errors'
+import { errorMessage, fieldErrors, fieldMessage, type FieldMessageOverrides } from '@/api/errors'
 import type { FieldErrorCode } from '@/api/types'
 import AuthForm from '@/components/AuthForm.vue'
 import PasswordInput from '@/components/PasswordInput.vue'
@@ -71,11 +71,7 @@ const { mutate, isPending } = useMutation({
     return router.replace(safeRedirect(route.query.redirect) ?? { name: 'links' })
   },
   onError: (error) => {
-    if (startRetryCountdown(error)) {
-      // No countdown here: the button shows it, so the alert stays still.
-      formError.value = rateLimitMessage()
-      return
-    }
+    startRetryCountdown(error)
     if (error instanceof ApiError && error.code === 'EMAIL_ALREADY_EXISTS') {
       takenEmail.value = form.email.trim()
       setErrors({ email: errorMessage(error) })
