@@ -5,6 +5,7 @@ import { ApiError } from '@/api/client'
 import { errorMessage, fieldErrors, fieldMessage, type FieldMessageOverrides } from '@/api/errors'
 import { createLink, linkKeys, SHORT_URL_BASE } from '@/api/links'
 import type { CreateLinkRequest, FieldErrorCode, Link } from '@/api/types'
+import FormError from '@/components/FormError.vue'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { useFieldValidation } from '@/composables/useFieldValidation'
 import { useRetryCountdown } from '@/composables/useRetryCountdown'
@@ -143,14 +144,7 @@ function onSubmit() {
   <UModal v-model:open="visible" title="Link mới" :ui="{ content: 'max-w-2xl', footer: 'bg-muted' }">
     <template #body>
       <UForm :id="formId" :state="values" novalidate class="flex flex-col gap-4" @submit="onSubmit">
-        <UAlert
-          v-if="formError"
-          role="alert"
-          color="error"
-          variant="subtle"
-          icon="i-lucide-circle-alert"
-          :title="formError"
-        />
+        <FormError :message="formError" />
 
         <UFormField label="URL đích" required :error="errors.destinationUrl">
           <UInput

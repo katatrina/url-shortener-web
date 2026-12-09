@@ -7,6 +7,7 @@ import { ApiError } from '@/api/client'
 import { errorMessage, fieldErrors, fieldMessage, type FieldMessageOverrides } from '@/api/errors'
 import type { FieldErrorCode } from '@/api/types'
 import AuthForm from '@/components/AuthForm.vue'
+import FormError from '@/components/FormError.vue'
 import PasswordInput from '@/components/PasswordInput.vue'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { useFieldValidation } from '@/composables/useFieldValidation'
@@ -100,7 +101,7 @@ function onSubmit() {
 
 <template>
   <AuthForm ref="authForm" title="Đăng ký" @submit="onSubmit">
-    <UAlert v-if="formError" role="alert" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="formError" />
+    <FormError :message="formError" />
 
     <UFormField label="Email" :error="errors.email">
       <UInput

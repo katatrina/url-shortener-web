@@ -5,6 +5,7 @@ import { ApiError } from '@/api/client'
 import { errorMessage } from '@/api/errors'
 import { deleteLink, linkKeys } from '@/api/links'
 import type { Link } from '@/api/types'
+import FormError from '@/components/FormError.vue'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { useRetryCountdown } from '@/composables/useRetryCountdown'
 import { stripProtocol } from '@/utils/format'
@@ -78,7 +79,7 @@ function onDelete() {
   >
     <template #body>
       <div class="flex flex-col gap-4">
-        <UAlert v-if="error" role="alert" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="error" />
+        <FormError :message="error" />
         <div v-if="link" class="rounded-lg border border-default px-4 py-3 text-sm">
           <div class="line-clamp-2 font-semibold wrap-anywhere text-highlighted">{{ link.title || stripProtocol(link.shortUrl) }}</div>
           <div v-if="link.title" class="wrap-anywhere">{{ stripProtocol(link.shortUrl) }}</div>
