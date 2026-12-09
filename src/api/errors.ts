@@ -30,11 +30,14 @@ export function errorMessage(error: unknown): string {
   return FALLBACK_MESSAGE
 }
 
-/** Wait time in seconds, or in minutes rounded up from 60 seconds. */
 export function rateLimitMessage(retryAfter?: number): string {
   if (!retryAfter) return 'Bạn thao tác quá nhanh, hãy thử lại sau'
-  if (retryAfter < 60) return `Bạn thao tác quá nhanh, thử lại sau ${retryAfter} giây`
-  return `Bạn thao tác quá nhanh, thử lại sau ${Math.ceil(retryAfter / 60)} phút`
+  return `Bạn thao tác quá nhanh, thử lại sau ${formatWait(retryAfter)}`
+}
+
+/** Seconds below a minute, otherwise minutes rounded up. */
+export function formatWait(seconds: number): string {
+  return seconds < 60 ? `${seconds} giây` : `${Math.ceil(seconds / 60)} phút`
 }
 
 /** How a form names each backend field, e.g. `{ email: 'Email', password: 'Mật khẩu' }`. */

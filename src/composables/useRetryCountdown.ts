@@ -1,14 +1,16 @@
 import { computed, onScopeDispose, ref } from 'vue'
 import { ApiError } from '@/api/client'
-import { rateLimitMessage } from '@/api/errors'
+import { formatWait } from '@/api/errors'
 
 // Lock used when a 429 comes without Retry-After.
 const FALLBACK_SECONDS = 5
 
-/** Locks a form after a 429 until Retry-After has passed, with a message that counts down. */
+/**
+ * Locks a form after a 429 until Retry-After has passed. The countdown lives on the
+ * submit button so nothing else in the form changes size while it runs.
+ */
 export function useRetryCountdown() {
   const seconds = ref(0)
-  const exact = ref(false)
   let timer: ReturnType<typeof setInterval> | undefined
 
   function stop() {
@@ -20,7 +22,6 @@ export function useRetryCountdown() {
   function start(error: unknown): boolean {
     if (!(error instanceof ApiError) || error.code !== 'RATE_LIMITED') return false
     stop()
-    exact.value = error.retryAfter !== undefined
     seconds.value = error.retryAfter ?? FALLBACK_SECONDS
     timer = setInterval(() => {
       if (--seconds.value <= 0) stop()
@@ -31,7 +32,8 @@ export function useRetryCountdown() {
   onScopeDispose(stop)
 
   const locked = computed(() => seconds.value > 0)
-  const message = computed(() => (locked.value ? rateLimitMessage(exact.value ? seconds.value : undefined) : null))
+  /** Submit button text while locked, otherwise null. */
+  const label = computed(() => (locked.value ? `Thử lại sau ${formatWait(seconds.value)}` : null))
 
-  return { locked, message, start }
+  return { locked, label, start }
 }

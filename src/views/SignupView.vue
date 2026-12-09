@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useMutation } from '@tanstack/vue-query'
 import { signup } from '@/api/auth'
 import { ApiError } from '@/api/client'
-import { errorMessage, fieldErrors, fieldMessage, type FieldMessageOverrides } from '@/api/errors'
+import { errorMessage, fieldErrors, fieldMessage, rateLimitMessage, type FieldMessageOverrides } from '@/api/errors'
 import type { FieldErrorCode } from '@/api/types'
 import AuthForm from '@/components/AuthForm.vue'
 import PasswordInput from '@/components/PasswordInput.vue'
@@ -61,7 +61,7 @@ const takenEmail = ref<string | null>(null)
 const emailTaken = computed(() => Boolean(errors.value.email) && takenEmail.value === form.email.trim())
 const redirectQuery = computed(() => (route.query.redirect ? { redirect: route.query.redirect } : {}))
 
-const { locked: rateLocked, message: rateMessage, start: startRetryCountdown } = useRetryCountdown()
+const { locked: rateLocked, label: rateLabel, start: startRetryCountdown } = useRetryCountdown()
 
 const { mutate, isPending } = useMutation({
   mutationFn: signup,
@@ -72,7 +72,8 @@ const { mutate, isPending } = useMutation({
   },
   onError: (error) => {
     if (startRetryCountdown(error)) {
-      formError.value = null
+      // Keep the last error so the form doesn't shift; the button shows the wait.
+      formError.value ??= rateLimitMessage()
       return
     }
     if (error instanceof ApiError && error.code === 'EMAIL_ALREADY_EXISTS') {
@@ -103,14 +104,7 @@ function onSubmit() {
 
 <template>
   <AuthForm ref="authForm" title="Đăng ký" @submit="onSubmit">
-    <UAlert
-      v-if="rateMessage ?? formError"
-      role="alert"
-      color="error"
-      variant="subtle"
-      icon="i-lucide-circle-alert"
-      :title="rateMessage ?? formError ?? undefined"
-    />
+    <UAlert v-if="formError" role="alert" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="formError" />
 
     <UFormField label="Email" :error="errors.email">
       <UInput
@@ -141,7 +135,17 @@ function onSubmit() {
     </UFormField>
 
     <template #actions>
-      <UButton type="submit" size="lg" block :loading="showPending" :disabled="rateLocked">Đăng ký</UButton>
+      <UButton
+        type="submit"
+        size="lg"
+        block
+        :loading="showPending"
+        :disabled="rateLocked"
+        :icon="rateLocked ? 'i-lucide-clock' : undefined"
+        class="tabular-nums"
+      >
+        {{ rateLabel ?? 'Đăng ký' }}
+      </UButton>
       <!-- New tab, so what's typed in the form isn't lost. -->
       <p class="mt-3 text-center text-xs text-muted">
         Bằng việc đăng ký, bạn đồng ý với

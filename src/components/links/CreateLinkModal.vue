@@ -2,7 +2,7 @@
 import { ref, useId, watch } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { ApiError } from '@/api/client'
-import { errorMessage, fieldErrors, fieldMessage, type FieldMessageOverrides } from '@/api/errors'
+import { errorMessage, fieldErrors, fieldMessage, rateLimitMessage, type FieldMessageOverrides } from '@/api/errors'
 import { createLink, linkKeys, SHORT_URL_BASE } from '@/api/links'
 import type { CreateLinkRequest, FieldErrorCode, Link } from '@/api/types'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
@@ -83,7 +83,7 @@ watch(visible, (open) => {
   formError.value = null
 })
 
-const { locked: rateLocked, message: rateMessage, start: startRetryCountdown } = useRetryCountdown()
+const { locked: rateLocked, label: rateLabel, start: startRetryCountdown } = useRetryCountdown()
 
 const { mutate, isPending } = useMutation({
   mutationFn: createLink,
@@ -97,7 +97,8 @@ const { mutate, isPending } = useMutation({
   },
   onError: (error) => {
     if (startRetryCountdown(error)) {
-      formError.value = null
+      // Keep the last error so the form doesn't shift; the button shows the wait.
+      formError.value ??= rateLimitMessage()
       return
     }
     if (error instanceof ApiError && error.code === 'SLUG_ALREADY_EXISTS') {
@@ -147,12 +148,12 @@ function onSubmit() {
     <template #body>
       <UForm :id="formId" :state="values" novalidate class="flex flex-col gap-4" @submit="onSubmit">
         <UAlert
-          v-if="rateMessage ?? formError"
+          v-if="formError"
           role="alert"
           color="error"
           variant="subtle"
           icon="i-lucide-circle-alert"
-          :title="rateMessage ?? formError ?? undefined"
+          :title="formError"
         />
 
         <UFormField label="URL đích" required :error="errors.destinationUrl">
@@ -194,10 +195,17 @@ function onSubmit() {
     <template #footer>
       <div class="flex w-full justify-end gap-2">
         <UButton color="neutral" variant="ghost" @click="visible = false">Hủy</UButton>
-        <UButton type="submit" :form="formId" :loading="showPending" :disabled="rateLocked" class="pe-1.5">
-          Tạo link
+        <UButton
+          type="submit"
+          :form="formId"
+          :loading="showPending"
+          :disabled="rateLocked"
+          :icon="rateLocked ? 'i-lucide-clock' : undefined"
+          :class="rateLocked ? 'tabular-nums' : 'pe-1.5'"
+        >
+          {{ rateLabel ?? 'Tạo link' }}
           <!-- Enter in any field submits the form. -->
-          <template #trailing>
+          <template v-if="!rateLocked" #trailing>
             <span aria-hidden="true" class="flex rounded-sm border border-current/25 p-0.5">
               <UIcon name="i-lucide-corner-down-left" class="size-3.5 opacity-80" />
             </span>

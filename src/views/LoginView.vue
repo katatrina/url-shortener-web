@@ -4,7 +4,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef } f
 import { useRoute, useRouter } from 'vue-router'
 import { useMutation } from '@tanstack/vue-query'
 import { login } from '@/api/auth'
-import { errorMessage, fieldErrors, fieldMessage } from '@/api/errors'
+import { errorMessage, fieldErrors, fieldMessage, rateLimitMessage } from '@/api/errors'
 import AuthForm from '@/components/AuthForm.vue'
 import PasswordInput from '@/components/PasswordInput.vue'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
@@ -52,7 +52,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => toast.remove(SESSION_TOAST_ID))
 
-const { locked: rateLocked, message: rateMessage, start: startRetryCountdown } = useRetryCountdown()
+const { locked: rateLocked, label: rateLabel, start: startRetryCountdown } = useRetryCountdown()
 
 const { mutate, isPending } = useMutation({
   mutationFn: login,
@@ -63,7 +63,8 @@ const { mutate, isPending } = useMutation({
   },
   onError: (error) => {
     if (startRetryCountdown(error)) {
-      formError.value = null
+      // Keep the last error so the form doesn't shift; the button shows the wait.
+      formError.value ??= rateLimitMessage()
       return
     }
     setErrors(fieldErrors(error, LABELS))
@@ -87,14 +88,7 @@ function onSubmit() {
 
 <template>
   <AuthForm ref="authForm" title="Đăng nhập" @submit="onSubmit">
-    <UAlert
-      v-if="rateMessage ?? formError"
-      role="alert"
-      color="error"
-      variant="subtle"
-      icon="i-lucide-circle-alert"
-      :title="rateMessage ?? formError ?? undefined"
-    />
+    <UAlert v-if="formError" role="alert" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="formError" />
 
     <UFormField label="Email" :error="errors.email">
       <UInput
@@ -117,7 +111,17 @@ function onSubmit() {
     </UFormField>
 
     <template #actions>
-      <UButton type="submit" size="lg" block :loading="showPending" :disabled="rateLocked">Đăng nhập</UButton>
+      <UButton
+        type="submit"
+        size="lg"
+        block
+        :loading="showPending"
+        :disabled="rateLocked"
+        :icon="rateLocked ? 'i-lucide-clock' : undefined"
+        class="tabular-nums"
+      >
+        {{ rateLabel ?? 'Đăng nhập' }}
+      </UButton>
     </template>
 
     <template #footer>
