@@ -34,6 +34,7 @@ export type ErrorCode =
   | 'DESTINATION_URL_NOT_ALLOWED'
   | 'DESTINATION_URL_UNSAFE'
   | 'USER_NOT_FOUND'
+  | 'RATE_LIMITED'
 
 export type FieldErrorCode = 'REQUIRED' | 'INVALID_FORMAT' | 'TOO_SHORT' | 'TOO_LONG' | 'INVALID'
 

@@ -23,8 +23,18 @@ const FALLBACK_MESSAGE = 'Đã có lỗi xảy ra. Hãy thử lại'
 
 /** One-line message for an Alert. */
 export function errorMessage(error: unknown): string {
-  if (error instanceof ApiError) return GENERIC_MESSAGES[error.code] ?? FALLBACK_MESSAGE
+  if (error instanceof ApiError) {
+    if (error.code === 'RATE_LIMITED') return rateLimitMessage(error.retryAfter)
+    return GENERIC_MESSAGES[error.code] ?? FALLBACK_MESSAGE
+  }
   return FALLBACK_MESSAGE
+}
+
+/** Wait time in seconds, or in minutes rounded up from 60 seconds. */
+export function rateLimitMessage(retryAfter?: number): string {
+  if (!retryAfter) return 'Bạn thao tác quá nhanh, hãy thử lại sau'
+  if (retryAfter < 60) return `Bạn thao tác quá nhanh, thử lại sau ${retryAfter} giây`
+  return `Bạn thao tác quá nhanh, thử lại sau ${Math.ceil(retryAfter / 60)} phút`
 }
 
 /** How a form names each backend field, e.g. `{ email: 'Email', password: 'Mật khẩu' }`. */
