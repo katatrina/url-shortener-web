@@ -52,7 +52,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => toast.remove(SESSION_TOAST_ID))
 
-const { locked: rateLocked, label: rateLabel, start: startRetryCountdown } = useRetryCountdown()
+const { locked: rateLocked, label: retryLabel, start: startRetryCountdown } = useRetryCountdown()
 
 const { mutate, isPending } = useMutation({
   mutationFn: login,
@@ -63,8 +63,8 @@ const { mutate, isPending } = useMutation({
   },
   onError: (error) => {
     if (startRetryCountdown(error)) {
-      // Keep the last error so the form doesn't shift; the button shows the wait.
-      formError.value ??= rateLimitMessage()
+      // No countdown here: the button shows it, so the alert stays still.
+      formError.value = rateLimitMessage()
       return
     }
     setErrors(fieldErrors(error, LABELS))
@@ -111,16 +111,9 @@ function onSubmit() {
     </UFormField>
 
     <template #actions>
-      <UButton
-        type="submit"
-        size="lg"
-        block
-        :loading="showPending"
-        :disabled="rateLocked"
-        :icon="rateLocked ? 'i-lucide-clock' : undefined"
-        class="tabular-nums"
-      >
-        {{ rateLabel ?? 'Đăng nhập' }}
+      <!-- Not disabled while locked: the look stays the same, only the text counts down. -->
+      <UButton type="submit" size="lg" block :loading="showPending" class="tabular-nums">
+        {{ retryLabel ?? 'Đăng nhập' }}
       </UButton>
     </template>
 

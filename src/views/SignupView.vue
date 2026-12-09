@@ -61,7 +61,7 @@ const takenEmail = ref<string | null>(null)
 const emailTaken = computed(() => Boolean(errors.value.email) && takenEmail.value === form.email.trim())
 const redirectQuery = computed(() => (route.query.redirect ? { redirect: route.query.redirect } : {}))
 
-const { locked: rateLocked, label: rateLabel, start: startRetryCountdown } = useRetryCountdown()
+const { locked: rateLocked, label: retryLabel, start: startRetryCountdown } = useRetryCountdown()
 
 const { mutate, isPending } = useMutation({
   mutationFn: signup,
@@ -72,8 +72,8 @@ const { mutate, isPending } = useMutation({
   },
   onError: (error) => {
     if (startRetryCountdown(error)) {
-      // Keep the last error so the form doesn't shift; the button shows the wait.
-      formError.value ??= rateLimitMessage()
+      // No countdown here: the button shows it, so the alert stays still.
+      formError.value = rateLimitMessage()
       return
     }
     if (error instanceof ApiError && error.code === 'EMAIL_ALREADY_EXISTS') {
@@ -135,16 +135,9 @@ function onSubmit() {
     </UFormField>
 
     <template #actions>
-      <UButton
-        type="submit"
-        size="lg"
-        block
-        :loading="showPending"
-        :disabled="rateLocked"
-        :icon="rateLocked ? 'i-lucide-clock' : undefined"
-        class="tabular-nums"
-      >
-        {{ rateLabel ?? 'Đăng ký' }}
+      <!-- Not disabled while locked: the look stays the same, only the text counts down. -->
+      <UButton type="submit" size="lg" block :loading="showPending" class="tabular-nums">
+        {{ retryLabel ?? 'Đăng ký' }}
       </UButton>
       <!-- New tab, so what's typed in the form isn't lost. -->
       <p class="mt-3 text-center text-xs text-muted">

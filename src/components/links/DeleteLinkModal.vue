@@ -22,15 +22,15 @@ watch(visible, (open) => {
   if (open) error.value = null
 })
 
-const { locked: rateLocked, label: rateLabel, start: startRetryCountdown } = useRetryCountdown()
+const { locked: rateLocked, label: retryLabel, start: startRetryCountdown } = useRetryCountdown()
 
 const { mutate, isPending } = useMutation({
   mutationFn: deleteLink,
   onSuccess: (_data, id) => onDeleted(id),
   onError: (err, id) => {
     if (startRetryCountdown(err)) {
-      // The button shows the wait.
-      error.value ??= rateLimitMessage()
+      // No countdown here: the button shows it, so the alert stays still.
+      error.value = rateLimitMessage()
       return
     }
     // Already deleted somewhere else: same result for the user.
@@ -65,7 +65,7 @@ function onAfterLeave() {
 
 function onDelete() {
   if (!props.link || isPending.value || rateLocked.value || deleted) return
-  // The last error stays until the next response replaces it, so the modal doesn't shift.
+  error.value = null
   mutate(props.link.id)
 }
 </script>
@@ -98,15 +98,9 @@ function onDelete() {
     <template #footer>
       <div class="flex w-full justify-end gap-2">
         <UButton color="neutral" variant="ghost" :disabled="showPending" @click="close">Hủy</UButton>
-        <UButton
-          color="error"
-          :loading="showPending"
-          :disabled="rateLocked"
-          :icon="rateLocked ? 'i-lucide-clock' : undefined"
-          class="tabular-nums"
-          @click="onDelete"
-        >
-          {{ rateLabel ?? 'Xóa' }}
+        <!-- Not disabled while locked: the look stays the same, only the text counts down. -->
+        <UButton color="error" :loading="showPending" class="tabular-nums" @click="onDelete">
+          {{ retryLabel ?? 'Xóa' }}
         </UButton>
       </div>
     </template>

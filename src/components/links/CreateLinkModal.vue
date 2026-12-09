@@ -83,7 +83,7 @@ watch(visible, (open) => {
   formError.value = null
 })
 
-const { locked: rateLocked, label: rateLabel, start: startRetryCountdown } = useRetryCountdown()
+const { locked: rateLocked, label: retryLabel, start: startRetryCountdown } = useRetryCountdown()
 
 const { mutate, isPending } = useMutation({
   mutationFn: createLink,
@@ -97,8 +97,8 @@ const { mutate, isPending } = useMutation({
   },
   onError: (error) => {
     if (startRetryCountdown(error)) {
-      // Keep the last error so the form doesn't shift; the button shows the wait.
-      formError.value ??= rateLimitMessage()
+      // No countdown here: the button shows it, so the alert stays still.
+      formError.value = rateLimitMessage()
       return
     }
     if (error instanceof ApiError && error.code === 'SLUG_ALREADY_EXISTS') {
@@ -195,17 +195,11 @@ function onSubmit() {
     <template #footer>
       <div class="flex w-full justify-end gap-2">
         <UButton color="neutral" variant="ghost" @click="visible = false">Hủy</UButton>
-        <UButton
-          type="submit"
-          :form="formId"
-          :loading="showPending"
-          :disabled="rateLocked"
-          :icon="rateLocked ? 'i-lucide-clock' : undefined"
-          :class="rateLocked ? 'tabular-nums' : 'pe-1.5'"
-        >
-          {{ rateLabel ?? 'Tạo link' }}
+        <!-- Not disabled while locked: the look stays the same, only the text counts down. -->
+        <UButton type="submit" :form="formId" :loading="showPending" class="pe-1.5 tabular-nums">
+          {{ retryLabel ?? 'Tạo link' }}
           <!-- Enter in any field submits the form. -->
-          <template v-if="!rateLocked" #trailing>
+          <template #trailing>
             <span aria-hidden="true" class="flex rounded-sm border border-current/25 p-0.5">
               <UIcon name="i-lucide-corner-down-left" class="size-3.5 opacity-80" />
             </span>
