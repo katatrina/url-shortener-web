@@ -8,6 +8,7 @@ import { errorMessage, fieldErrors, fieldMessage, type FieldMessageOverrides } f
 import type { FieldErrorCode } from '@/api/types'
 import AuthForm from '@/components/AuthForm.vue'
 import FormError from '@/components/FormError.vue'
+import LoadingButton from '@/components/LoadingButton.vue'
 import PasswordInput from '@/components/PasswordInput.vue'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { useFieldValidation } from '@/composables/useFieldValidation'
@@ -48,7 +49,7 @@ function message(field: Field, code: FieldErrorCode, value: string): string {
   return MESSAGES[field]?.[code] ?? fieldMessage(code, LABELS[field])
 }
 
-const { errors, onBlur, validateAll, setErrors } = useFieldValidation<Field>({
+const { errors, blocked, onBlur, validateAll, setErrors } = useFieldValidation<Field>({
   fields: ['email', 'password'],
   value: (field) => (field === 'email' ? form.email.trim() : form.password),
   check: (field, value) => {
@@ -62,7 +63,7 @@ const takenEmail = ref<string | null>(null)
 const emailTaken = computed(() => Boolean(errors.value.email) && takenEmail.value === form.email.trim())
 const redirectQuery = computed(() => (route.query.redirect ? { redirect: route.query.redirect } : {}))
 
-const { locked: rateLocked, label: retryLabel, start: startRetryCountdown } = useRetryCountdown()
+const { locked: rateLocked, message: retryMessage, start: startRetryCountdown } = useRetryCountdown()
 
 const { mutate, isPending } = useMutation({
   mutationFn: signup,
@@ -72,7 +73,8 @@ const { mutate, isPending } = useMutation({
     return router.replace(safeRedirect(route.query.redirect) ?? { name: 'links' })
   },
   onError: (error) => {
-    startRetryCountdown(error)
+    // A long wait counts down in place of the form error.
+    if (startRetryCountdown(error)) return
     if (error instanceof ApiError && error.code === 'EMAIL_ALREADY_EXISTS') {
       takenEmail.value = form.email.trim()
       setErrors({ email: errorMessage(error) })
@@ -90,8 +92,9 @@ const showPending = useDelayedFlag(isPending)
 
 function onSubmit() {
   if (isPending.value || rateLocked.value) return
+  // Cleared on every submit, so a repeated error shows up again.
+  formError.value = null
   if (!validateAll()) {
-    formError.value = null
     authForm.value?.focusFirstInvalid()
     return
   }
@@ -101,7 +104,7 @@ function onSubmit() {
 
 <template>
   <AuthForm ref="authForm" title="Đăng ký" @submit="onSubmit">
-    <FormError :message="formError" />
+    <FormError :message="retryMessage ?? formError" />
 
     <UFormField label="Email" :error="errors.email">
       <UInput
@@ -132,10 +135,9 @@ function onSubmit() {
     </UFormField>
 
     <template #actions>
-      <!-- Not disabled while locked: the look stays the same, only the text counts down. -->
-      <UButton type="submit" size="lg" block :loading="showPending" class="tabular-nums">
-        {{ retryLabel ?? 'Đăng ký' }}
-      </UButton>
+      <LoadingButton type="submit" size="lg" block :loading="showPending" :inactive="blocked || rateLocked">
+        Đăng ký
+      </LoadingButton>
       <!-- New tab, so what's typed in the form isn't lost. -->
       <p class="mt-3 text-center text-xs text-muted">
         Bằng việc đăng ký, bạn đồng ý với

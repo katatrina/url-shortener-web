@@ -6,6 +6,7 @@ import { errorMessage } from '@/api/errors'
 import { deleteLink, linkKeys } from '@/api/links'
 import type { Link } from '@/api/types'
 import FormError from '@/components/FormError.vue'
+import LoadingButton from '@/components/LoadingButton.vue'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { useRetryCountdown } from '@/composables/useRetryCountdown'
 import { stripProtocol } from '@/utils/format'
@@ -23,13 +24,14 @@ watch(visible, (open) => {
   if (open) error.value = null
 })
 
-const { locked: rateLocked, label: retryLabel, start: startRetryCountdown } = useRetryCountdown()
+const { locked: rateLocked, message: retryMessage, start: startRetryCountdown } = useRetryCountdown()
 
 const { mutate, isPending } = useMutation({
   mutationFn: deleteLink,
   onSuccess: (_data, id) => onDeleted(id),
   onError: (err, id) => {
-    startRetryCountdown(err)
+    // A long wait counts down in place of the form error.
+    if (startRetryCountdown(err)) return
     // Already deleted somewhere else: same result for the user.
     if (err instanceof ApiError && err.code === 'LINK_NOT_FOUND') return onDeleted(id)
     error.value = errorMessage(err)
@@ -62,7 +64,8 @@ function onAfterLeave() {
 
 function onDelete() {
   if (!props.link || isPending.value || rateLocked.value || deleted) return
-  // The last error stays until the next answer replaces it, so a retry doesn't flicker.
+  // Cleared on every retry, so a repeated error shows up again.
+  error.value = null
   mutate(props.link.id)
 }
 </script>
@@ -79,7 +82,7 @@ function onDelete() {
   >
     <template #body>
       <div class="flex flex-col gap-4">
-        <FormError :message="error" />
+        <FormError :message="retryMessage ?? error" />
         <div v-if="link" class="rounded-lg border border-default px-4 py-3 text-sm">
           <div class="line-clamp-2 font-semibold wrap-anywhere text-highlighted">{{ link.title || stripProtocol(link.shortUrl) }}</div>
           <div v-if="link.title" class="wrap-anywhere">{{ stripProtocol(link.shortUrl) }}</div>
@@ -95,10 +98,9 @@ function onDelete() {
     <template #footer>
       <div class="flex w-full justify-end gap-2">
         <UButton color="neutral" variant="ghost" :disabled="showPending" @click="close">Hủy</UButton>
-        <!-- Not disabled while locked: the look stays the same, only the text counts down. -->
-        <UButton color="error" :loading="showPending" class="tabular-nums" @click="onDelete">
-          {{ retryLabel ?? 'Xóa' }}
-        </UButton>
+        <LoadingButton color="error" :loading="showPending" :inactive="rateLocked" @click="onDelete">
+          Xóa
+        </LoadingButton>
       </div>
     </template>
   </UModal>
