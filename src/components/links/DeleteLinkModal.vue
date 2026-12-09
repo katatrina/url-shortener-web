@@ -61,7 +61,7 @@ function onAfterLeave() {
 
 function onDelete() {
   if (!props.link || isPending.value || rateLocked.value || deleted) return
-  error.value = null
+  // The last error stays until the next answer replaces it, so a retry doesn't flicker.
   mutate(props.link.id)
 }
 </script>
