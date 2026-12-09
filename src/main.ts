@@ -1,8 +1,5 @@
 // Theme (Tailwind + Nuxt UI) first.
 import './assets/css/main.css'
-// Legacy Cloudscape styles: only for screens not yet migrated. Delete with src/components/cs/.
-import './styles/tokens.css'
-import './styles/cs.css'
 import './styles/global.css'
 
 import { createApp } from 'vue'

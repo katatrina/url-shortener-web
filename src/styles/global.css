@@ -1,4 +1,4 @@
-/* App-level base styles. Values come from tokens.css; no raw colors here. */
+/* App-level base styles. Colors come from the Nuxt UI theme; no raw colors here. */
 
 html,
 body,
@@ -11,7 +11,12 @@ body,
   box-sizing: border-box;
   min-height: 100%;
   padding: 2rem 2.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--ui-text);
   background: var(--ui-bg-muted);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 @media (prefers-reduced-motion: reduce) {
