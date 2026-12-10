@@ -4,11 +4,13 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef } f
 import { useRoute, useRouter } from 'vue-router'
 import { useMutation } from '@tanstack/vue-query'
 import { login } from '@/api/auth'
+import { ApiError } from '@/api/client'
 import { errorMessage, fieldErrors, fieldMessage } from '@/api/errors'
 import AuthForm from '@/components/AuthForm.vue'
 import FormError from '@/components/FormError.vue'
 import LoadingButton from '@/components/LoadingButton.vue'
 import PasswordInput from '@/components/PasswordInput.vue'
+import TurnstileWidget from '@/components/TurnstileWidget.vue'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { useFieldValidation } from '@/composables/useFieldValidation'
 import { useRetryCountdown } from '@/composables/useRetryCountdown'
@@ -26,6 +28,11 @@ const router = useRouter()
 const form = reactive({ email: '', password: '' })
 const formError = ref<string | null>(null)
 const authForm = useTemplateRef('authForm')
+
+// Hidden until the backend asks for it after failed attempts; then it stays.
+const showCaptcha = ref(false)
+const captchaWidget = useTemplateRef('captchaWidget')
+const captchaToken = ref<string | null>(null)
 
 // No email format check on login: a bad email just fails as wrong credentials.
 const { errors, blocked, onBlur, validateAll, setErrors } = useFieldValidation<Field>({
@@ -64,6 +71,14 @@ const { mutate, isPending } = useMutation({
     return router.replace(safeRedirect(route.query.redirect) ?? { name: 'links' })
   },
   onError: (error) => {
+    if (showCaptcha.value) {
+      // A token works once, so every failed attempt needs a fresh one.
+      captchaToken.value = null
+      captchaWidget.value?.reset()
+    }
+    if (error instanceof ApiError && (error.captchaRequired || error.code === 'CAPTCHA_REQUIRED')) {
+      showCaptcha.value = true
+    }
     // A long wait counts down in place of the form error.
     if (startRetryCountdown(error)) return
     setErrors(fieldErrors(error, LABELS))
@@ -75,14 +90,15 @@ const { mutate, isPending } = useMutation({
 const showPending = useDelayedFlag(isPending)
 
 function onSubmit() {
-  if (isPending.value || rateLocked.value) return
+  // Until the captcha is done the button does nothing; the widget shows its own state.
+  if (isPending.value || rateLocked.value || (showCaptcha.value && !captchaToken.value)) return
   // Cleared on every submit, so a repeated error shows up again.
   formError.value = null
   if (!validateAll()) {
     authForm.value?.focusFirstInvalid()
     return
   }
-  mutate({ email: form.email.trim(), password: form.password })
+  mutate({ email: form.email.trim(), password: form.password, turnstileToken: captchaToken.value ?? undefined })
 }
 </script>
 
@@ -110,8 +126,22 @@ function onSubmit() {
       />
     </UFormField>
 
+    <TurnstileWidget
+      v-if="showCaptcha"
+      ref="captchaWidget"
+      action="login"
+      @verified="captchaToken = $event"
+      @expired="captchaToken = null"
+    />
+
     <template #actions>
-      <LoadingButton type="submit" size="lg" block :loading="showPending" :inactive="blocked || rateLocked">
+      <LoadingButton
+        type="submit"
+        size="lg"
+        block
+        :loading="showPending"
+        :inactive="blocked || rateLocked || (showCaptcha && !captchaToken)"
+      >
         Đăng nhập
       </LoadingButton>
     </template>
