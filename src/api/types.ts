@@ -16,6 +16,8 @@ export interface ErrorBody {
   message: string
   /** Omitted by the backend when empty. */
   fields?: FieldError[]
+  /** Only on a wrong-password 401: the next login attempt needs a captcha. */
+  captchaRequired?: boolean
 }
 
 // ---- Errors ----
@@ -35,6 +37,8 @@ export type ErrorCode =
   | 'DESTINATION_URL_UNSAFE'
   | 'USER_NOT_FOUND'
   | 'RATE_LIMITED'
+  | 'CAPTCHA_REQUIRED'
+  | 'CAPTCHA_INVALID'
 
 export type FieldErrorCode = 'REQUIRED' | 'INVALID_FORMAT' | 'TOO_SHORT' | 'TOO_LONG' | 'INVALID'
 
@@ -50,11 +54,14 @@ export interface SignupRequest {
   email: string
   /** 8–32 characters, at most 72 bytes. */
   password: string
+  turnstileToken: string
 }
 
 export interface LoginRequest {
   email: string
   password: string
+  /** Sent once the backend asks for a captcha. */
+  turnstileToken?: string
 }
 
 export interface User {

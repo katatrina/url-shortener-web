@@ -13,6 +13,8 @@ export class ApiError extends Error {
   readonly fields: FieldError[]
   /** Seconds to wait, from Retry-After on a 429. */
   readonly retryAfter?: number
+  /** The next login attempt needs a captcha, set on a wrong-password 401. */
+  readonly captchaRequired: boolean
 
   constructor(
     status: number,
@@ -20,6 +22,7 @@ export class ApiError extends Error {
     message: string,
     fields: FieldError[] = [],
     retryAfter?: number,
+    captchaRequired = false,
   ) {
     super(message)
     this.name = 'ApiError'
@@ -27,6 +30,7 @@ export class ApiError extends Error {
     this.code = code
     this.fields = fields
     this.retryAfter = retryAfter
+    this.captchaRequired = captchaRequired
   }
 }
 
@@ -89,7 +93,14 @@ export async function request<T>(method: string, path: string, options: RequestO
     const error = isRecord(payload) && isRecord(payload.error) ? payload.error : null
     if (error && typeof error.code === 'string' && typeof error.message === 'string') {
       const fields = Array.isArray(error.fields) ? (error.fields as FieldError[]) : []
-      throw new ApiError(res.status, error.code as ErrorCode, error.message, fields, retryAfterSeconds(res))
+      throw new ApiError(
+        res.status,
+        error.code as ErrorCode,
+        error.message,
+        fields,
+        retryAfterSeconds(res),
+        error.captchaRequired === true,
+      )
     }
     throw new ApiError(res.status, 'INVALID_RESPONSE', `Máy chủ trả về lỗi ${res.status}.`)
   }

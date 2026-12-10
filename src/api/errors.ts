@@ -19,6 +19,8 @@ const GENERIC_MESSAGES: Partial<Record<ApiError['code'], string>> = {
   DESTINATION_URL_UNSAFE: 'URL không an toàn',
   // No wait time: the same text on every retry keeps the form still. Long waits count down in the form error (useRetryCountdown).
   RATE_LIMITED: 'Thao tác quá nhanh, hãy thử lại sau',
+  CAPTCHA_REQUIRED: 'Hãy xác minh bạn không phải robot',
+  CAPTCHA_INVALID: 'Xác minh không thành công, hãy thử lại',
 }
 
 const FALLBACK_MESSAGE = 'Đã có lỗi xảy ra. Hãy thử lại'
