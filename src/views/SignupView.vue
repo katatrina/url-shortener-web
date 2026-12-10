@@ -10,6 +10,7 @@ import AuthForm from '@/components/AuthForm.vue'
 import FormError from '@/components/FormError.vue'
 import LoadingButton from '@/components/LoadingButton.vue'
 import PasswordInput from '@/components/PasswordInput.vue'
+import TurnstileWidget from '@/components/TurnstileWidget.vue'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { useFieldValidation } from '@/composables/useFieldValidation'
 import { useRetryCountdown } from '@/composables/useRetryCountdown'
@@ -40,6 +41,8 @@ const router = useRouter()
 const form = reactive({ email: '', password: '' })
 const formError = ref<string | null>(null)
 const authForm = useTemplateRef('authForm')
+const captchaWidget = useTemplateRef('captchaWidget')
+const captchaToken = ref<string | null>(null)
 
 function message(field: Field, code: FieldErrorCode, value: string): string {
   // Within 32 characters but over the 72-byte limit (e.g. many emoji).
@@ -73,6 +76,9 @@ const { mutate, isPending } = useMutation({
     return router.replace(safeRedirect(route.query.redirect) ?? { name: 'links' })
   },
   onError: (error) => {
+    // A token works once, so every failed attempt needs a fresh one.
+    captchaToken.value = null
+    captchaWidget.value?.reset()
     // A long wait counts down in place of the form error.
     if (startRetryCountdown(error)) return
     if (error instanceof ApiError && error.code === 'EMAIL_ALREADY_EXISTS') {
@@ -91,14 +97,15 @@ const { mutate, isPending } = useMutation({
 const showPending = useDelayedFlag(isPending)
 
 function onSubmit() {
-  if (isPending.value || rateLocked.value) return
+  // Until the captcha is done the button does nothing; the widget shows its own state.
+  if (isPending.value || rateLocked.value || !captchaToken.value) return
   // Cleared on every submit, so a repeated error shows up again.
   formError.value = null
   if (!validateAll()) {
     authForm.value?.focusFirstInvalid()
     return
   }
-  mutate({ email: form.email.trim(), password: form.password })
+  mutate({ email: form.email.trim(), password: form.password, turnstileToken: captchaToken.value })
 }
 </script>
 
@@ -134,8 +141,21 @@ function onSubmit() {
       />
     </UFormField>
 
+    <TurnstileWidget
+      ref="captchaWidget"
+      action="signup"
+      @verified="captchaToken = $event"
+      @expired="captchaToken = null"
+    />
+
     <template #actions>
-      <LoadingButton type="submit" size="lg" block :loading="showPending" :inactive="blocked || rateLocked">
+      <LoadingButton
+        type="submit"
+        size="lg"
+        block
+        :loading="showPending"
+        :inactive="blocked || rateLocked || !captchaToken"
+      >
         Đăng ký
       </LoadingButton>
       <!-- New tab, so what's typed in the form isn't lost. -->
