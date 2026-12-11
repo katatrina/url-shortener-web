@@ -78,6 +78,11 @@ const { mutate, isPending } = useMutation({
     }
     if (error instanceof ApiError && (error.captchaRequired || error.code === 'CAPTCHA_REQUIRED')) {
       showCaptcha.value = true
+      // The widget verifies by itself; nothing for the user to do, so no message.
+      if (error.code === 'CAPTCHA_REQUIRED') {
+        formError.value = null
+        return
+      }
     }
     // A long wait counts down in place of the form error.
     if (startRetryCountdown(error)) return
