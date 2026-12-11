@@ -26,7 +26,7 @@ type Field = 'destinationUrl' | 'title' | 'slug'
 
 const LABELS: Record<Field, string> = { destinationUrl: 'URL đích', title: 'Tiêu đề', slug: 'Slug' }
 
-const SLUG_LENGTH_MESSAGE = `Slug cần từ ${SLUG_MIN_LENGTH} đến ${SLUG_MAX_LENGTH} ký tự`
+const SLUG_LENGTH_MESSAGE = `Slug phải có độ dài từ ${SLUG_MIN_LENGTH}-${SLUG_MAX_LENGTH} ký tự`
 
 const MESSAGES: FieldMessageOverrides = {
   destinationUrl: {
