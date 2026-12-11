@@ -69,8 +69,11 @@ watch(
       <aside class="isolate w-56 shrink-0 rounded-lg bg-elevated p-3">
         <UNavigationMenu :items="navItems" orientation="vertical" color="info" aria-label="Điều hướng chính" />
       </aside>
-      <main class="relative min-w-0 flex-1 overflow-y-auto rounded-lg bg-default">
-        <slot />
+      <!-- Outer layer clips the inner scrollbar to the rounded corners. -->
+      <main class="relative min-w-0 flex-1 overflow-hidden rounded-lg bg-default">
+        <div class="relative h-full overflow-y-auto">
+          <slot />
+        </div>
       </main>
     </div>
   </div>
