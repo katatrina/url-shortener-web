@@ -54,14 +54,14 @@ export interface SignupRequest {
   email: string
   /** 8–32 characters, at most 72 bytes. */
   password: string
-  turnstileToken: string
+  captchaToken: string
 }
 
 export interface LoginRequest {
   email: string
   password: string
   /** Sent once the backend asks for a captcha. */
-  turnstileToken?: string
+  captchaToken?: string
 }
 
 export interface User {

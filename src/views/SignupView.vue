@@ -105,7 +105,7 @@ function onSubmit() {
     authForm.value?.focusFirstInvalid()
     return
   }
-  mutate({ email: form.email.trim(), password: form.password, turnstileToken: captchaToken.value })
+  mutate({ email: form.email.trim(), password: form.password, captchaToken: captchaToken.value })
 }
 </script>
 
