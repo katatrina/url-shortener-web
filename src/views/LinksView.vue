@@ -26,7 +26,7 @@ const toast = useToast()
 watch(errorUpdateCount, () => {
   const signedOut = error.value instanceof ApiError && error.value.status === 401
   if (!links.value || signedOut) return
-  toast.add({ id: 'refetch', title: 'Không tải lại được danh sách', icon: 'i-lucide-circle-alert', color: 'error', close: false })
+  toast.add({ id: 'refetch', title: 'Không tải lại được danh sách', icon: 'i-lucide-circle-alert', color: 'error', close: false, duration: 6000 })
 })
 
 // Fade the list in only when it replaces the skeleton, not when it comes from the cache.
@@ -34,6 +34,19 @@ const fadeIn = links.value === undefined && 'animate-fade-in-fast'
 
 // Shown right away and for at least 400ms, so a fast retry that fails again still shows it ran.
 const retrying = useDelayedFlag(isFetching, 0, 400)
+
+// Only a click on reload spins its icon, for at least 500ms so a fast reload still shows it ran.
+const reloading = ref(false)
+const reloadSpinning = useDelayedFlag(reloading, 0, 500)
+
+async function reload() {
+  reloading.value = true
+  try {
+    await refetch()
+  } finally {
+    reloading.value = false
+  }
+}
 
 const quotaReached = computed(() => (links.value?.length ?? 0) >= LINK_QUOTA)
 // Until the list loads, whether the quota is reached is unknown.
@@ -95,10 +108,25 @@ onBeforeUnmount(() => {
           Link
           <span v-if="links" class="font-normal text-muted">({{ links.length }}/{{ LINK_QUOTA }})</span>
         </h1>
-        <UButton size="lg" :disabled="!canCreate" @click="openCreate()">
-          Tạo link
-          <template #trailing><UKbd value="c" variant="subtle" size="sm" /></template>
-        </UButton>
+        <div class="flex items-center gap-2">
+          <!-- Only once the list is shown: before that, the error alert has its own retry. -->
+          <UTooltip v-if="links" text="Tải lại">
+            <UButton
+              size="lg"
+              color="neutral"
+              variant="ghost"
+              icon="i-lucide-refresh-cw"
+              aria-label="Tải lại danh sách"
+              :disabled="reloadSpinning"
+              :ui="{ leadingIcon: reloadSpinning ? 'animate-spin' : undefined }"
+              @click="reload()"
+            />
+          </UTooltip>
+          <UButton size="lg" :disabled="!canCreate" @click="openCreate()">
+            Tạo link
+            <template #trailing><UKbd value="c" variant="subtle" size="sm" /></template>
+          </UButton>
+        </div>
       </div>
     </header>
 
