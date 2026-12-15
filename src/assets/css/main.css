@@ -70,6 +70,11 @@ html:not(:has([data-app-shell])) {
   scrollbar-gutter: stable;
 }
 
+html:has([data-app-shell]) {
+  /* The app shell fills the screen and scrolls its own panel. Hidden nodes added to body (e.g. toast announcements) must not make the page scroll. */
+  overflow: hidden;
+}
+
 /* Tailwind v4 leaves buttons with the arrow cursor. In the base layer, so cursor-* utilities still win. */
 @layer base {
   :is(button, [role="button"], [role="menuitem"], [role="option"]):not(:disabled, [aria-disabled="true"], [data-disabled]) {

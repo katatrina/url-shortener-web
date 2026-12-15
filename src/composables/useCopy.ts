@@ -16,7 +16,7 @@ export function useCopy() {
       timer = setTimeout(() => (copiedText.value = null), COPIED_MS)
     } catch {
       copiedText.value = null
-      toast.add({ id: 'copy', title: 'Không copy được link', icon: 'i-lucide-circle-alert', color: 'error', close: false })
+      toast.add({ id: 'copy', title: 'Không copy được link', icon: 'i-lucide-circle-alert', color: 'error', close: false, duration: 6000 })
     }
   }
 
