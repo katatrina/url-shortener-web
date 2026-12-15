@@ -20,6 +20,11 @@ const GENERIC_MESSAGES: Partial<Record<ApiError['code'], string>> = {
   // No wait time: the same text on every retry keeps the form still. Long waits count down in the form error (useRetryCountdown).
   RATE_LIMITED: 'Thao tác quá nhanh, hãy thử lại sau',
   CAPTCHA_INVALID: 'Xác minh không thành công, hãy thử lại',
+  CAPTCHA_UNAVAILABLE: 'Không thể xác minh lúc này. Hãy thử lại sau',
+  SIGNUP_VERIFICATION_CODE_INVALID: 'Mã không chính xác',
+  SIGNUP_VERIFICATION_CODE_EXPIRED: 'Mã đã hết hạn. Hãy gửi lại mã',
+  SIGNUP_VERIFICATION_CODE_EXHAUSTED: 'Bạn đã nhập sai quá nhiều lần. Hãy gửi lại mã',
+  MAIL_UNAVAILABLE: 'Không gửi được email. Hãy thử lại sau',
 }
 
 const FALLBACK_MESSAGE = 'Đã có lỗi xảy ra. Hãy thử lại'
@@ -30,9 +35,11 @@ export function errorMessage(error: unknown): string {
   return FALLBACK_MESSAGE
 }
 
-/** Seconds below a minute, otherwise minutes rounded up. */
+/** Seconds below a minute, minutes below an hour, otherwise hours; rounded up. */
 export function formatWait(seconds: number): string {
-  return seconds < 60 ? `${seconds} giây` : `${Math.ceil(seconds / 60)} phút`
+  if (seconds < 60) return `${seconds} giây`
+  if (seconds < 3600) return `${Math.ceil(seconds / 60)} phút`
+  return `khoảng ${Math.ceil(seconds / 3600)} giờ`
 }
 
 /** How a form names each backend field, e.g. `{ email: 'Email', password: 'Mật khẩu' }`. */

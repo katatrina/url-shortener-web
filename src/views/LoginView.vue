@@ -27,6 +27,12 @@ const router = useRouter()
 
 const form = reactive({ email: '', password: '' })
 const formError = ref<string | null>(null)
+
+// Sent here by signup when another tab or device already created the account.
+// History state rather than the query, so the email stays out of the URL.
+const emailTaken = history.state?.notice === 'email-taken'
+if (emailTaken && typeof history.state.email === 'string') form.email = history.state.email
+const notice = ref(emailTaken ? 'Email này đã được đăng ký. Hãy đăng nhập' : null)
 const authForm = useTemplateRef('authForm')
 
 // Hidden until the backend asks for it after failed attempts; then it stays.
@@ -99,6 +105,7 @@ function onSubmit() {
   if (isPending.value || rateLocked.value || (showCaptcha.value && !captchaToken.value)) return
   // Cleared on every submit, so a repeated error shows up again.
   formError.value = null
+  notice.value = null
   if (!validateAll()) {
     authForm.value?.focusFirstInvalid()
     return
@@ -109,6 +116,7 @@ function onSubmit() {
 
 <template>
   <AuthForm ref="authForm" title="Đăng nhập" @submit="onSubmit">
+    <UAlert v-if="notice" color="info" variant="subtle" icon="i-lucide-info" :title="notice" />
     <FormError :message="retryMessage ?? formError" />
 
     <UFormField label="Email" :error="errors.email">

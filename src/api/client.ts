@@ -13,7 +13,7 @@ export class ApiError extends Error {
   readonly fields: FieldError[]
   /** Seconds to wait, from Retry-After on a 429. */
   readonly retryAfter?: number
-  /** The next login attempt needs a captcha, set on a wrong-password 401. */
+  /** The next login attempt needs a captcha, from Captcha-Required-Next-Time on a wrong-password 401. */
   readonly captchaRequired: boolean
 
   constructor(
@@ -99,7 +99,7 @@ export async function request<T>(method: string, path: string, options: RequestO
         error.message,
         fields,
         retryAfterSeconds(res),
-        error.captchaRequired === true,
+        res.headers.get('Captcha-Required-Next-Time') === 'true',
       )
     }
     throw new ApiError(res.status, 'INVALID_RESPONSE', `Máy chủ trả về lỗi ${res.status}.`)

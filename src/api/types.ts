@@ -16,8 +16,6 @@ export interface ErrorBody {
   message: string
   /** Omitted by the backend when empty. */
   fields?: FieldError[]
-  /** Only on a wrong-password 401: the next login attempt needs a captcha. */
-  captchaRequired?: boolean
 }
 
 // ---- Errors ----
@@ -39,6 +37,12 @@ export type ErrorCode =
   | 'RATE_LIMITED'
   | 'CAPTCHA_REQUIRED'
   | 'CAPTCHA_INVALID'
+  | 'CAPTCHA_UNAVAILABLE'
+  | 'SIGNUP_VERIFICATION_CODE_INVALID'
+  | 'SIGNUP_VERIFICATION_CODE_EXPIRED'
+  | 'SIGNUP_VERIFICATION_CODE_EXHAUSTED'
+  | 'SIGNUP_TICKET_INVALID'
+  | 'MAIL_UNAVAILABLE'
 
 export type FieldErrorCode = 'REQUIRED' | 'INVALID_FORMAT' | 'TOO_SHORT' | 'TOO_LONG' | 'INVALID'
 
@@ -50,11 +54,30 @@ export interface FieldError {
 
 // ---- User ----
 
-export interface SignupRequest {
+export interface SignupCodeRequest {
   email: string
   /** 8–32 characters, at most 72 bytes. */
   password: string
   captchaToken: string
+}
+
+/** The ticket stands in for the captcha and stays the same. */
+export interface ResendSignupCodeRequest {
+  email: string
+  ticket: string
+}
+
+export interface SignupCodeResponse {
+  /** Ties the mailed code to this browser; the signup step must send it back. */
+  ticket: string
+}
+
+/** Same email and password as the code request, plus the 6-digit code from the mail and its ticket. */
+export interface SignupRequest {
+  email: string
+  password: string
+  verificationCode: string
+  ticket: string
 }
 
 export interface LoginRequest {

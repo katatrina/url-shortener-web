@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, reactive, ref, useTemplateRef } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { useMutation } from '@tanstack/vue-query'
-import { signup } from '@/api/auth'
+import { sendSignupCode } from '@/api/auth'
 import { ApiError } from '@/api/client'
 import { errorMessage, fieldErrors, fieldMessage, type FieldMessageOverrides } from '@/api/errors'
 import type { FieldErrorCode } from '@/api/types'
@@ -10,12 +10,11 @@ import AuthForm from '@/components/AuthForm.vue'
 import FormError from '@/components/FormError.vue'
 import LoadingButton from '@/components/LoadingButton.vue'
 import PasswordInput from '@/components/PasswordInput.vue'
+import SignupCodeForm from '@/components/SignupCodeForm.vue'
 import TurnstileWidget from '@/components/TurnstileWidget.vue'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { useFieldValidation } from '@/composables/useFieldValidation'
 import { useRetryCountdown } from '@/composables/useRetryCountdown'
-import { safeRedirect } from '@/router/redirect'
-import { useAuthStore } from '@/stores/auth'
 import {
   charCount,
   checkEmail,
@@ -34,15 +33,16 @@ const MESSAGES: FieldMessageOverrides = {
   password: { TOO_SHORT: PASSWORD_LENGTH_MESSAGE, TOO_LONG: PASSWORD_LENGTH_MESSAGE },
 }
 
-const auth = useAuthStore()
 const route = useRoute()
-const router = useRouter()
 
 const form = reactive({ email: '', password: '' })
 const formError = ref<string | null>(null)
 const authForm = useTemplateRef('authForm')
 const captchaWidget = useTemplateRef('captchaWidget')
 const captchaToken = ref<string | null>(null)
+
+// Step 2 starts once a code was mailed; it keeps the email and password the code was sent for, and its ticket.
+const sentTo = ref<{ email: string; password: string; ticket: string } | null>(null)
 
 function message(field: Field, code: FieldErrorCode, value: string): string {
   // Within 32 characters but over the 72-byte limit (e.g. many emoji).
@@ -69,11 +69,10 @@ const redirectQuery = computed(() => (route.query.redirect ? { redirect: route.q
 const { locked: rateLocked, message: retryMessage, start: startRetryCountdown } = useRetryCountdown()
 
 const { mutate, isPending } = useMutation({
-  mutationFn: signup,
-  onSuccess: (user) => {
-    auth.setUser(user)
-    // Returned so the button keeps loading until the next page is shown.
-    return router.replace(safeRedirect(route.query.redirect) ?? { name: 'links' })
+  mutationFn: sendSignupCode,
+  onSuccess: ({ ticket }, { email, password }) => {
+    captchaToken.value = null
+    sentTo.value = { email, password, ticket }
   },
   onError: (error) => {
     // A token works once, so every failed attempt needs a fresh one.
@@ -82,10 +81,7 @@ const { mutate, isPending } = useMutation({
     // A long wait counts down in place of the form error.
     if (startRetryCountdown(error)) return
     if (error instanceof ApiError && error.code === 'EMAIL_ALREADY_EXISTS') {
-      takenEmail.value = form.email.trim()
-      setErrors({ email: errorMessage(error) })
-      formError.value = null
-      authForm.value?.focusFirstInvalid()
+      showEmailTaken(errorMessage(error))
       return
     }
     setErrors(fieldErrors(error, LABELS, MESSAGES))
@@ -93,6 +89,19 @@ const { mutate, isPending } = useMutation({
     if (!formError.value) authForm.value?.focusFirstInvalid()
   },
 })
+
+function showEmailTaken(message: string) {
+  takenEmail.value = form.email.trim()
+  setErrors({ email: message })
+  formError.value = null
+  authForm.value?.focusFirstInvalid()
+}
+
+/** Back from step 2, to fix the email or after an error; what was typed is still there. */
+function backToDetails(message?: string) {
+  sentTo.value = null
+  formError.value = message ?? null
+}
 
 const showPending = useDelayedFlag(isPending)
 
@@ -110,7 +119,14 @@ function onSubmit() {
 </script>
 
 <template>
-  <AuthForm ref="authForm" title="Đăng ký" @submit="onSubmit">
+  <SignupCodeForm
+    v-if="sentTo"
+    :email="sentTo.email"
+    :password="sentTo.password"
+    :ticket="sentTo.ticket"
+    @back="backToDetails"
+  />
+  <AuthForm v-else ref="authForm" title="Đăng ký" @submit="onSubmit">
     <FormError :message="retryMessage ?? formError" />
 
     <UFormField label="Email" :error="errors.email">
