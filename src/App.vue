@@ -10,7 +10,7 @@ const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 
-const toaster = { duration: 4000, progress: false, ui: { viewport: 'toast-viewport sm:w-64' } }
+const toaster = { duration: 5000, progress: false, ui: { viewport: 'toast-viewport sm:w-80' } }
 
 // A focused toast never times out, so clicking one must not focus it. Keyboard focus still pauses it.
 function onMouseDown(event: MouseEvent) {
@@ -43,7 +43,7 @@ onBeforeUnmount(
       window.location.assign(to.fullPath)
       return
     }
-    addToast({ id: 'page', title: 'Không mở được trang', icon: 'i-lucide-circle-alert', color: 'error', close: false })
+    addToast({ id: 'page', title: 'Không mở được trang', icon: 'i-lucide-circle-alert', color: 'error', close: false, duration: 6000 })
   }),
 )
 onBeforeUnmount(router.afterEach((_to, _from, failure) => !failure && sessionStorage.removeItem(RELOADED_KEY)))

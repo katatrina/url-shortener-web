@@ -1,7 +1,17 @@
 import { api, type RequestOptions } from './client'
-import type { LoginRequest, SignupRequest, User } from './types'
+import type { LoginRequest, ResendSignupCodeRequest, SignupCodeRequest, SignupCodeResponse, SignupRequest, User } from './types'
 
 // A 401 here means wrong credentials or no session, not an expired one: skip the global handler.
+
+/** Mails a signup code; the account is created later by `signup`. */
+export function sendSignupCode(body: SignupCodeRequest) {
+  return api.post<SignupCodeResponse>('/auth/signup/code', body, { skipUnauthorizedHandler: true })
+}
+
+/** Mails a fresh code for the same ticket; the old code stops working. */
+export function resendSignupCode(body: ResendSignupCodeRequest) {
+  return api.post<void>('/auth/signup/code/resend', body, { skipUnauthorizedHandler: true })
+}
 
 export function signup(body: SignupRequest) {
   return api.post<User>('/auth/signup', body, { skipUnauthorizedHandler: true })
