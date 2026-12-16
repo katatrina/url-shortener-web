@@ -18,7 +18,8 @@ defineExpose({ focusFirstInvalid })
 </script>
 
 <template>
-  <div class="isolate flex justify-center pt-[3vh] text-sm text-default">
+  <!-- Less page padding, so the form with a captcha fits on a laptop screen. -->
+  <div class="isolate -my-2 flex justify-center text-sm text-default">
     <!-- Faint dot grid that fades out toward the edges, so the page isn't a blank sheet. -->
     <div
       aria-hidden="true"
@@ -30,16 +31,16 @@ defineExpose({ focusFirstInvalid })
         <ULink :to="{ name: 'home' }" class="text-3xl font-extrabold tracking-tight text-highlighted hover:text-highlighted">
           {{ BRAND_NAME }}
         </ULink>
-        <p class="mt-2 text-muted">{{ BRAND_TAGLINE }}</p>
+        <p v-if="BRAND_TAGLINE" class="mt-2 text-muted">{{ BRAND_TAGLINE }}</p>
       </div>
 
       <!-- Only the form fades in; the brand above stays put when switching between login and signup. -->
       <div class="flex animate-fade-in flex-col gap-6">
         <UCard class="shadow-sm">
           <h1 class="text-xl font-semibold text-highlighted">{{ title }}</h1>
-          <form ref="form" class="mt-6 flex flex-col gap-4" novalidate @submit.prevent="$emit('submit')">
+          <form ref="form" class="mt-4 flex flex-col gap-4" novalidate @submit.prevent="$emit('submit')">
             <slot />
-            <div class="pt-2"><slot name="actions" /></div>
+            <div><slot name="actions" /></div>
           </form>
         </UCard>
 
