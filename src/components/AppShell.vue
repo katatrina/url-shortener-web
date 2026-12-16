@@ -14,8 +14,15 @@ const toast = useToast()
 
 const initial = computed(() => auth.user?.email.charAt(0).toUpperCase() ?? '')
 
+// The name stands out with the email below it; accounts without a name show just the email.
+const accountLabel = computed<DropdownMenuItem>(() => {
+  const { fullName = '', email = '' } = auth.user ?? {}
+  if (!fullName) return { type: 'label', label: email }
+  return { type: 'label', label: fullName, description: email, ui: { itemDescription: 'font-normal' } }
+})
+
 const menuItems = computed<DropdownMenuItem[][]>(() => [
-  [{ type: 'label', label: auth.user?.email ?? '' }],
+  [accountLabel.value],
   [{ label: 'Đăng xuất', icon: 'i-lucide-log-out', onSelect: logout }],
 ])
 

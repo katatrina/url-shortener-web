@@ -4,7 +4,7 @@ import { BRAND_NAME, CONTACT_EMAIL } from '@/config/brand'
 </script>
 
 <template>
-  <LegalPage title="Chính sách quyền riêng tư" updated="2026-12-05">
+  <LegalPage title="Chính sách quyền riêng tư" updated="2026-12-16">
     <p>
       {{ BRAND_NAME }} là dự án cá nhân. Trang này nói ngắn gọn chúng tôi lưu những dữ liệu gì, dùng chúng để làm gì và bạn
       có thể làm gì với chúng.
@@ -13,6 +13,10 @@ import { BRAND_NAME, CONTACT_EMAIL } from '@/config/brand'
     <h2>Dữ liệu tài khoản</h2>
     <ul>
       <li>Khi đăng ký, chúng tôi lưu email và mật khẩu của bạn. Mật khẩu được lưu dưới dạng băm (hash), không ai đọc lại được.</li>
+      <li>
+        Nếu bạn tiếp tục với Google, chúng tôi nhận và lưu email, tên và mã định danh tài khoản Google của bạn. Chúng tôi
+        không nhận mật khẩu Google.
+      </li>
       <li>Email chỉ dùng để xác thực tài khoản và đặt lại mật khẩu. Chúng tôi không gửi quảng cáo.</li>
       <li>Để giữ bạn đăng nhập, trình duyệt lưu một cookie phiên. Chúng tôi không dùng cookie quảng cáo hay theo dõi.</li>
     </ul>
