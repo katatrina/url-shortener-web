@@ -1,4 +1,4 @@
-import { api, type RequestOptions } from './client'
+import { api, API_URL, type RequestOptions } from './client'
 import type { LoginRequest, ResendSignupCodeRequest, SignupCodeRequest, SignupCodeResponse, SignupRequest, User } from './types'
 
 // A 401 here means wrong credentials or no session, not an expired one: skip the global handler.
@@ -19,6 +19,12 @@ export function signup(body: SignupRequest) {
 
 export function login(body: LoginRequest) {
   return api.post<User>('/auth/login', body, { skipUnauthorizedHandler: true })
+}
+
+/** Page to open (not fetch) for Google login. It comes back to /login, which moves on to `redirect`. */
+export function googleLoginUrl(redirect: string | null) {
+  const query = redirect ? `?${new URLSearchParams({ redirect })}` : ''
+  return `${API_URL}/auth/google${query}`
 }
 
 export function logout() {

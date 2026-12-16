@@ -8,8 +8,10 @@ import { ApiError } from '@/api/client'
 import { errorMessage, fieldErrors, fieldMessage } from '@/api/errors'
 import AuthForm from '@/components/AuthForm.vue'
 import FormError from '@/components/FormError.vue'
+import GoogleLogin from '@/components/GoogleLogin.vue'
 import LoadingButton from '@/components/LoadingButton.vue'
 import PasswordInput from '@/components/PasswordInput.vue'
+import TermsNotice from '@/components/TermsNotice.vue'
 import TurnstileWidget from '@/components/TurnstileWidget.vue'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { useFieldValidation } from '@/composables/useFieldValidation'
@@ -19,6 +21,13 @@ import { useAuthStore } from '@/stores/auth'
 
 type Field = 'email' | 'password'
 
+// Codes the backend adds to the URL when a Google login fails.
+const GOOGLE_ERRORS: Record<string, string> = {
+  google_failed: 'Không đăng nhập được bằng Google. Hãy thử lại',
+  google_email_taken: 'Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu',
+  google_rate_limited: 'Thao tác quá nhanh, hãy thử lại sau',
+}
+
 const LABELS: Record<Field, string> = { email: 'Email', password: 'Mật khẩu' }
 
 const auth = useAuthStore()
@@ -27,6 +36,13 @@ const router = useRouter()
 
 const form = reactive({ email: '', password: '' })
 const formError = ref<string | null>(null)
+
+if (typeof route.query.error === 'string') {
+  formError.value = GOOGLE_ERRORS[route.query.error] ?? null
+  // Dropped from the URL, so a reload doesn't show it again.
+  const { error: _, ...query } = route.query
+  onMounted(() => router.replace({ query }))
+}
 
 // Sent here by signup when another tab or device already created the account.
 // History state rather than the query, so the email stays out of the URL.
@@ -119,6 +135,8 @@ function onSubmit() {
     <UAlert v-if="notice" color="info" variant="subtle" icon="i-lucide-info" :title="notice" />
     <FormError :message="retryMessage ?? formError" />
 
+    <GoogleLogin />
+
     <UFormField label="Email" :error="errors.email">
       <UInput
         v-model="form.email"
@@ -157,6 +175,7 @@ function onSubmit() {
       >
         Đăng nhập
       </LoadingButton>
+      <TermsNotice />
     </template>
 
     <template #footer>

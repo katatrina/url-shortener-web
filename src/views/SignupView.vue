@@ -8,9 +8,11 @@ import { errorMessage, fieldErrors, fieldMessage, type FieldMessageOverrides } f
 import type { FieldErrorCode } from '@/api/types'
 import AuthForm from '@/components/AuthForm.vue'
 import FormError from '@/components/FormError.vue'
+import GoogleLogin from '@/components/GoogleLogin.vue'
 import LoadingButton from '@/components/LoadingButton.vue'
 import PasswordInput from '@/components/PasswordInput.vue'
 import SignupCodeForm from '@/components/SignupCodeForm.vue'
+import TermsNotice from '@/components/TermsNotice.vue'
 import TurnstileWidget from '@/components/TurnstileWidget.vue'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { useFieldValidation } from '@/composables/useFieldValidation'
@@ -129,6 +131,8 @@ function onSubmit() {
   <AuthForm v-else ref="authForm" title="Đăng ký" @submit="onSubmit">
     <FormError :message="retryMessage ?? formError" />
 
+    <GoogleLogin />
+
     <UFormField label="Email" :error="errors.email">
       <UInput
         v-model="form.email"
@@ -174,13 +178,7 @@ function onSubmit() {
       >
         Đăng ký
       </LoadingButton>
-      <!-- New tab, so what's typed in the form isn't lost. -->
-      <p class="mt-3 text-center text-xs text-muted">
-        Bằng việc đăng ký, bạn đồng ý với
-        <ULink :to="{ name: 'terms' }" target="_blank" class="whitespace-nowrap text-toned underline hover:text-highlighted">Điều khoản</ULink>
-        và
-        <ULink :to="{ name: 'privacy' }" target="_blank" class="whitespace-nowrap text-toned underline hover:text-highlighted">Chính sách quyền riêng tư</ULink>
-      </p>
+      <TermsNotice />
     </template>
 
     <template #footer>
