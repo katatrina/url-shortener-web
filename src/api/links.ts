@@ -1,5 +1,5 @@
 import { api } from './client'
-import type { CreateLinkRequest, Link, LinkStats, ListLinksResponse, StatsRange } from './types'
+import type { CreateLinkRequest, Link, LinkStats, ListLinksResponse, StatsRange, UpdateLinkRequest } from './types'
 
 /** Matches the backend's MAX_LINKS_PER_USER. */
 export const LINK_QUOTA = 10
@@ -35,6 +35,11 @@ export function getLinkStats(id: string, range: StatsRange) {
 
 export function createLink(body: CreateLinkRequest) {
   return api.post<Link>('/links', body)
+}
+
+/** Send only the fields to change. */
+export function updateLink(id: string, body: UpdateLinkRequest) {
+  return api.patch<Link>(`/links/${encodeURIComponent(id)}`, body)
 }
 
 export function deleteLink(id: string) {

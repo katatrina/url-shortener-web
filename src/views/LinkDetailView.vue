@@ -8,6 +8,7 @@ import { getLink, linkKeys } from '@/api/links'
 import LoadingButton from '@/components/LoadingButton.vue'
 import AnimatedCopyIcon from '@/components/icons/AnimatedCopyIcon.vue'
 import DeleteLinkModal from '@/components/links/DeleteLinkModal.vue'
+import EditLinkModal from '@/components/links/EditLinkModal.vue'
 import LinkActionsMenu from '@/components/links/LinkActionsMenu.vue'
 import LinkStatsSection from '@/components/links/LinkStatsSection.vue'
 import { useCopy } from '@/composables/useCopy'
@@ -43,6 +44,7 @@ const fadeIn = link.value === undefined && 'animate-fade-in-fast'
 // Shown right away and for at least 400ms, so a fast retry that fails again still shows it ran.
 const retrying = useDelayedFlag(isFetching, 0, 400)
 
+const editOpen = ref(false)
 const deleteOpen = ref(false)
 
 async function onDeleted() {
@@ -74,7 +76,7 @@ async function onDeleted() {
           >
             Copy link
           </UButton>
-          <LinkActionsMenu label="Thao tác khác" @delete="deleteOpen = true" />
+          <LinkActionsMenu label="Thao tác khác" @edit="editOpen = true" @delete="deleteOpen = true" />
         </div>
       </div>
     </header>
@@ -135,6 +137,7 @@ async function onDeleted() {
       </template>
     </div>
 
+    <EditLinkModal v-model:visible="editOpen" :link="link ?? null" />
     <DeleteLinkModal v-model:visible="deleteOpen" :link="link ?? null" @deleted="onDeleted" />
   </div>
 </template>

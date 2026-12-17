@@ -17,6 +17,7 @@ const GENERIC_MESSAGES: Partial<Record<ApiError['code'], string>> = {
   LINK_NOT_FOUND: 'Link không tồn tại hoặc đã bị xóa',
   DESTINATION_URL_NOT_ALLOWED: 'Không hỗ trợ URL này',
   DESTINATION_URL_UNSAFE: 'URL không an toàn',
+  DESTINATION_CHECK_UNAVAILABLE: 'Chưa kiểm tra được URL đích. Hãy thử lại sau',
   // No wait time: the same text on every retry keeps the form still. Long waits count down in the form error (useRetryCountdown).
   RATE_LIMITED: 'Thao tác quá nhanh, hãy thử lại sau',
   CAPTCHA_INVALID: 'Xác minh không thành công, hãy thử lại',

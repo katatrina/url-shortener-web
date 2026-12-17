@@ -33,6 +33,7 @@ export type ErrorCode =
   | 'LINK_NOT_FOUND'
   | 'DESTINATION_URL_NOT_ALLOWED'
   | 'DESTINATION_URL_UNSAFE'
+  | 'DESTINATION_CHECK_UNAVAILABLE'
   | 'USER_NOT_FOUND'
   | 'RATE_LIMITED'
   | 'CAPTCHA_REQUIRED'
@@ -100,13 +101,14 @@ export interface User {
 export interface CreateLinkRequest {
   destinationUrl: string
   title?: string
-  /** 3–30 characters. Omit for a generated slug. */
+  /** 4–30 characters. Omit for a generated slug. */
   slug?: string
 }
 
 export interface UpdateLinkRequest {
   destinationUrl?: string
   title?: string
+  slug?: string
 }
 
 export interface Link {
