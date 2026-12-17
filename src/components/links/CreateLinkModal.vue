@@ -2,47 +2,17 @@
 import { nextTick, ref, useId, watch } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { ApiError } from '@/api/client'
-import { errorMessage, fieldErrors, fieldMessage, type FieldMessageOverrides } from '@/api/errors'
-import { createLink, linkKeys, SHORT_URL_BASE } from '@/api/links'
-import type { CreateLinkRequest, FieldErrorCode, Link } from '@/api/types'
+import { errorMessage, fieldErrors } from '@/api/errors'
+import { createLink, linkKeys } from '@/api/links'
+import type { CreateLinkRequest, Link } from '@/api/types'
 import FormError from '@/components/FormError.vue'
 import LoadingButton from '@/components/LoadingButton.vue'
 import { useDelayedFlag } from '@/composables/useDelayedFlag'
 import { useFieldValidation } from '@/composables/useFieldValidation'
 import { useRetryCountdown } from '@/composables/useRetryCountdown'
-import { formatNumber } from '@/utils/format'
-import {
-  checkDestinationUrl,
-  checkSlug,
-  checkTitle,
-  SLUG_MAX_LENGTH,
-  SLUG_MIN_LENGTH,
-  TITLE_MAX_LENGTH,
-  URL_MAX_LENGTH,
-  withScheme,
-} from '@/utils/validation'
-
-type Field = 'destinationUrl' | 'title' | 'slug'
-
-const LABELS: Record<Field, string> = { destinationUrl: 'URL đích', title: 'Tiêu đề', slug: 'Slug' }
-
-const SLUG_LENGTH_MESSAGE = `Slug phải có độ dài từ ${SLUG_MIN_LENGTH}-${SLUG_MAX_LENGTH} ký tự`
-
-const MESSAGES: FieldMessageOverrides = {
-  destinationUrl: {
-    REQUIRED: 'Nhập URL',
-    INVALID_FORMAT: 'URL không hợp lệ',
-    TOO_LONG: `URL tối đa ${formatNumber(URL_MAX_LENGTH)} ký tự`,
-  },
-  title: { TOO_LONG: `Tiêu đề tối đa ${TITLE_MAX_LENGTH} ký tự` },
-  slug: {
-    TOO_SHORT: SLUG_LENGTH_MESSAGE,
-    TOO_LONG: SLUG_LENGTH_MESSAGE,
-    INVALID_FORMAT: 'Slug chỉ gồm chữ cái, số, - và _',
-  },
-}
-
-const SHORT_DOMAIN = SHORT_URL_BASE.replace(/^https?:\/\//, '')
+import { checkDestinationUrl, withScheme } from '@/utils/validation'
+import { LINK_LABELS, LINK_MESSAGES, linkFieldError, type LinkField } from './linkForm'
+import SlugInput from './SlugInput.vue'
 
 const visible = defineModel<boolean>('visible', { required: true })
 const props = defineProps<{ initialUrl?: string }>()
@@ -55,20 +25,11 @@ const formId = useId()
 const values = ref({ destinationUrl: '', title: '', slug: '' })
 const formError = ref<string | null>(null)
 
-const CHECKS: Record<Field, (value: string) => FieldErrorCode | null> = {
-  destinationUrl: checkDestinationUrl,
-  title: checkTitle,
-  slug: checkSlug,
-}
-
-const { errors, blocked, onBlur, validateAll, setErrors, reset } = useFieldValidation<Field>({
+const { errors, blocked, onBlur, validateAll, setErrors, reset } = useFieldValidation<LinkField>({
   fields: ['destinationUrl', 'title', 'slug'],
   // The URL is checked as it will be sent: with https:// added when the scheme is missing.
   value: (field) => (field === 'destinationUrl' ? withScheme(values.value[field].trim()) : values.value[field].trim()),
-  check: (field, value) => {
-    const code = CHECKS[field](value)
-    return code && (MESSAGES[field]?.[code] ?? fieldMessage(code, LABELS[field]))
-  },
+  check: linkFieldError,
 })
 
 // Shows the https:// that will be added, but only once the URL is valid: a half-typed one stays as typed.
@@ -114,7 +75,7 @@ const { mutate, isPending } = useMutation({
       // The link list's count is stale; refresh it so the quota state shows there too.
       queryClient.invalidateQueries({ queryKey: linkKeys.all })
     }
-    setErrors(fieldErrors(error, LABELS, MESSAGES))
+    setErrors(fieldErrors(error, LINK_LABELS, LINK_MESSAGES))
     formError.value = Object.keys(errors.value).length ? null : errorMessage(error)
   },
 })
@@ -164,23 +125,7 @@ function onSubmit() {
           />
         </UFormField>
 
-        <UFormField
-          label="Link rút gọn"
-          :help="`${SLUG_MIN_LENGTH}–${SLUG_MAX_LENGTH} ký tự: chữ cái, số, - và _`"
-          :error="errors.slug"
-        >
-          <UFieldGroup size="lg" class="w-full">
-            <!-- Fixed part of the URL: gray background and regular weight, so it doesn't read as a second label. -->
-            <UBadge color="neutral" variant="outline" :label="SHORT_DOMAIN" class="bg-muted font-normal" />
-            <UInput
-              v-model="values.slug"
-              color="neutral"
-              class="w-full"
-              :aria-label="`Slug sau ${SHORT_DOMAIN}/`"
-              @blur="onBlur('slug')"
-            />
-          </UFieldGroup>
-        </UFormField>
+        <SlugInput v-model="values.slug" :error="errors.slug" @blur="onBlur('slug')" />
 
         <UFormField label="Tiêu đề" :error="errors.title">
           <UInput v-model="values.title" color="neutral" class="w-full" @blur="onBlur('title')" />
@@ -189,9 +134,16 @@ function onSubmit() {
     </template>
 
     <template #footer>
-      <div class="flex w-full justify-end gap-2">
-        <UButton color="neutral" variant="ghost" @click="visible = false">Hủy</UButton>
-        <LoadingButton type="submit" :form="formId" :loading="showPending" :inactive="blocked || rateLocked" class="pe-1.5">
+      <div class="flex w-full justify-end gap-3">
+        <UButton size="lg" color="neutral" variant="outline" class="min-w-20 justify-center py-1.75" @click="visible = false">Hủy</UButton>
+        <LoadingButton
+          type="submit"
+          size="lg"
+          :form="formId"
+          :loading="showPending"
+          :inactive="blocked || rateLocked"
+          class="min-w-20 justify-center py-1.75 pe-2"
+        >
           Tạo link
           <!-- Enter in any field submits the form. -->
           <template #trailing>

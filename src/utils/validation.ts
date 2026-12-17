@@ -38,7 +38,7 @@ export function checkPassword(password: string): FieldErrorCode | null {
 // Link rules, same as the backend's CreateLinkRequest. Lengths count characters (code points), like Go runes.
 export const URL_MAX_LENGTH = 2048
 export const TITLE_MAX_LENGTH = 255
-export const SLUG_MIN_LENGTH = 3
+export const SLUG_MIN_LENGTH = 4
 export const SLUG_MAX_LENGTH = 30
 
 const SLUG_PATTERN = /^[A-Za-z0-9_-]+$/
@@ -79,6 +79,7 @@ export function checkSlug(slug: string): FieldErrorCode | null {
   if (charCount(slug) < SLUG_MIN_LENGTH) return 'TOO_SHORT'
   if (charCount(slug) > SLUG_MAX_LENGTH) return 'TOO_LONG'
   if (!SLUG_PATTERN.test(slug)) return 'INVALID_FORMAT'
+  if (slug.startsWith('_')) return 'INVALID'
   return null
 }
 

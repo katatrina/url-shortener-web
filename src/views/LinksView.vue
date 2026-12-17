@@ -8,6 +8,7 @@ import type { Link } from '@/api/types'
 import LoadingButton from '@/components/LoadingButton.vue'
 import CreateLinkModal from '@/components/links/CreateLinkModal.vue'
 import DeleteLinkModal from '@/components/links/DeleteLinkModal.vue'
+import EditLinkModal from '@/components/links/EditLinkModal.vue'
 import LinkRow from '@/components/links/LinkRow.vue'
 import LinkRowSkeleton from '@/components/links/LinkRowSkeleton.vue'
 import LinksEmptyState from '@/components/links/LinksEmptyState.vue'
@@ -55,6 +56,8 @@ const canCreate = computed(() => links.value !== undefined && !quotaReached.valu
 const createOpen = ref(false)
 const deleteOpen = ref(false)
 const linkToDelete = ref<Link | null>(null)
+const editOpen = ref(false)
+const linkToEdit = ref<Link | null>(null)
 
 const heading = ref<HTMLElement | null>(null)
 
@@ -63,10 +66,15 @@ function confirmDelete(link: Link) {
   deleteOpen.value = true
 }
 
+function openEdit(link: Link) {
+  linkToEdit.value = link
+  editOpen.value = true
+}
+
 const initialUrl = ref('')
 
 function openCreate(url = '') {
-  if (!canCreate.value || createOpen.value || deleteOpen.value) return
+  if (!canCreate.value || createOpen.value || editOpen.value || deleteOpen.value) return
   initialUrl.value = url
   createOpen.value = true
 }
@@ -163,6 +171,7 @@ onBeforeUnmount(() => {
               :key="link.id"
               :link="link"
               :highlighted="link.id === highlightId"
+              @edit="openEdit(link)"
               @delete="confirmDelete(link)"
             />
           </TransitionGroup>
@@ -171,6 +180,7 @@ onBeforeUnmount(() => {
     </div>
 
     <CreateLinkModal v-model:visible="createOpen" :initial-url="initialUrl" @created="onCreated" />
+    <EditLinkModal v-model:visible="editOpen" :link="linkToEdit" @missing="heading?.focus()" />
     <DeleteLinkModal v-model:visible="deleteOpen" :link="linkToDelete" @closed="heading?.focus()" />
   </div>
 </template>

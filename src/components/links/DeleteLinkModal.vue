@@ -96,9 +96,9 @@ function onDelete() {
     </template>
 
     <template #footer>
-      <div class="flex w-full justify-end gap-2">
-        <UButton color="neutral" variant="ghost" :disabled="showPending" @click="close">Hủy</UButton>
-        <LoadingButton color="error" :loading="showPending" :inactive="rateLocked" @click="onDelete">
+      <div class="flex w-full justify-end gap-3">
+        <UButton size="lg" color="neutral" variant="outline" class="min-w-20 justify-center py-1.75" :disabled="showPending" @click="close">Hủy</UButton>
+        <LoadingButton size="lg" color="error" class="min-w-20 justify-center py-1.75" :loading="showPending" :inactive="rateLocked" @click="onDelete">
           Xóa
         </LoadingButton>
       </div>

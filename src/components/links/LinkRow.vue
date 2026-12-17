@@ -8,7 +8,7 @@ import CopyButton from './CopyButton.vue'
 import LinkActionsMenu from './LinkActionsMenu.vue'
 
 const props = defineProps<{ link: Link; highlighted?: boolean }>()
-const emit = defineEmits<{ delete: [] }>()
+const emit = defineEmits<{ edit: []; delete: [] }>()
 
 // For screen readers: an untitled link goes by its short link.
 const name = computed(() => props.link.title || stripProtocol(props.link.shortUrl))
@@ -107,7 +107,7 @@ const detail = computed(() => ({ name: 'link-detail', params: { id: props.link.i
         {{ formatNumber(link.clicks) }} click
       </ULink>
     </div>
-    <LinkActionsMenu v-if="!link.blockedAt" :label="`Thao tác với ${name}`" @delete="emit('delete')" />
+    <LinkActionsMenu v-if="!link.blockedAt" :label="`Thao tác với ${name}`" @edit="emit('edit')" @delete="emit('delete')" />
     <!-- A blocked link can't be deleted; the lock shows on hover and leads to the contact page.
          Shifted left into the empty click column so the tooltip stays centered. -->
     <UTooltip

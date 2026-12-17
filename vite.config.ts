@@ -59,6 +59,10 @@ export default defineConfig({
             { color: 'neutral', variant: ['outline', 'subtle'], class: 'focus-visible:ring-(--ui-color-neutral-500)' },
           ],
         },
+        // Menu items: the default hover is gray at half strength, barely visible on white.
+        dropdownMenu: {
+          variants: { active: { false: { item: 'data-highlighted:before:bg-elevated data-[state=open]:before:bg-elevated' } } },
+        },
         // Keyboard hints in a light mono font, so they read as keys rather than bold letters.
         kbd: { base: 'font-kbd font-light' },
         // Solid buttons stay opaque on hover: the default fades them to 75%, which looks disabled.
