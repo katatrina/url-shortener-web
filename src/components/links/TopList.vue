@@ -1,11 +1,13 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends { key: string; text: string; clicks: number }">
 import { formatNumber } from '@/utils/format'
 
 defineProps<{
-  items: { key: string; text: string; clicks: number }[]
+  items: T[]
   /** Clicks in the whole range; bars and percentages are shares of it. */
   total: number
 }>()
+
+defineSlots<{ icon?: (props: { item: T }) => unknown }>()
 </script>
 
 <template>
@@ -16,7 +18,10 @@ defineProps<{
         aria-hidden="true"
         :style="{ width: `${(item.clicks / total) * 100}%` }"
       />
-      <span class="relative min-w-0 truncate" :title="item.text">{{ item.text }}</span>
+      <div class="relative flex min-w-0 items-center gap-2">
+        <slot name="icon" :item="item" />
+        <span class="truncate" :title="item.text">{{ item.text }}</span>
+      </div>
       <span class="relative whitespace-nowrap font-medium text-highlighted">
         {{ formatNumber(item.clicks) }}
         <span class="font-normal text-muted">({{ Math.round((item.clicks / total) * 100) }}%)</span>

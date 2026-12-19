@@ -136,6 +136,8 @@ export type StatsRange = '24h' | '7d' | '30d' | '90d'
 export interface ClickSummary {
   clicks: number
   previousClicks: number | null
+  /** All-time, whatever the range. */
+  totalClicks: number
 }
 
 export interface TimePoint {
@@ -143,9 +145,15 @@ export interface TimePoint {
   clicks: number
 }
 
-export interface DimensionCount {
-  /** "(unknown)" when the dimension was not recorded. */
-  value: string
+export interface CountryCount {
+  /** Null when the country is unknown. */
+  countryCode: string | null
+  clicks: number
+}
+
+export interface ReferrerCount {
+  /** Null when the click had no usable referrer. */
+  referrerHost: string | null
   clicks: number
 }
 
@@ -160,6 +168,6 @@ export interface LinkStats {
   previousTo: string
   summary: ClickSummary
   timeseries: TimePoint[]
-  topCountries: DimensionCount[]
-  topReferrers: DimensionCount[]
+  topCountries: CountryCount[]
+  topReferrers: ReferrerCount[]
 }
